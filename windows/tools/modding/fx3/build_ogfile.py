@@ -125,13 +125,37 @@ OTHER_BUILDS = {
     # 0x473 / 0x476 / 0x479 have memory on the A1 (it records 8K) and its CD id is 0; the memory function 0x219338 is the A7 IV's whole body.
     "a1_400": {"suffix": "_a1", "comb": 0x2CD5B0, "av_shift": 0xC2FC, "clip": 0x38DDEC, "clip_8k": 3, "clip_4k": 23,
                "mp4_imm": {"hs": 0x21ECA0, "s": 0x21EC54}},
+    # A7R V 4.00 (ILCE-7RM5, 2026-11-29, modding/A7R5_PORT_ENCODER.md): av-cam's unit-type table (0x38ceb4), its 689 descriptors of 0x90 bytes
+    # (0x38cf54) and both profile tables (0x3a52e4, 373 rows; 0x3bc8e4, 316 rows) are the A7 IV's byte for byte, moved as one (A7 IV + 0x9618,
+    # A7C II - 0x4938, A1 - 0x2ce4); the clip-format table is the A7C II's / A1's 0x200 bytes at 0x38add8 (A7C II - 0x4938 too; codes 3 / 23; row 2
+    # is the 8K raster 7680x4320, code 4). libmpr g_videoParamComb 0x2d1658 (the A7 IV's 768 bytes, once; A7 IV - 0x1c60); the MP4 writer is the
+    # A7 IV's moved by -0x15c (track config 0x2229bc): `mov w6, #0x870` at 0x222a80 (HEVC) and 0x222a34 (AVC). Row 3's ids 0x473 / 0x476 / 0x479
+    # have memory on the A7R V (it records 8K) and its CD id is 0, as on the A1; the memory function 0x21b0b8 is the A7 IV's whole body.
+    "a7r5_400": {"suffix": "_a7r5", "comb": 0x2D1658, "av_shift": 0x9618, "clip": 0x38ADD8, "clip_8k": 3, "clip_4k": 23,
+                 "mp4_imm": {"hs": 0x222A80, "s": 0x222A34}},
+    # A7CR 2.01 (ILCE-7CR, 2026-11-29, modding/A7CR_PORT_ENCODER.md): the A7C II 2.01's software. libmpr.so is the A7C II's but 77 bytes (two
+    # 32-bit constants at 0x95c08..0x9647c, the build time; work/a7cr_port_enc/filediff.py), so g_videoParamComb and the MP4 writer sit at the
+    # A7C II's offsets. av-cam.bin's code and tables (0 .. 0x46c000) are the A7C II's at the same offsets (port_sites.py: 107 of 107 sites UNIQUE
+    # at +0; work/a7cr_port_enc/codediff.py: every other differing word is a page offset or pointer of the data above 0xbd3000, which sits 0x720
+    # higher, but three immediates of a 75 -> 81-record start-up table); clip table 0x38f710 (codes 3 / 23). The same values as "a7c2_201".
+    # Row 3's ids 0x473 / 0x476 / 0x479 HAVE memory in the A7CR's main-processor DmmCfg (the A7R V's blocks), not the A7C II's case.
+    "a7cr_201": {"suffix": "_a7cr", "comb": 0x2D32B8 - 0x57B0, "av_shift": 0xDF50, "clip": 0x38F710, "clip_8k": 3, "clip_4k": 23,
+                 "mp4_imm": {"hs": 0x21F2D0, "s": 0x21F284}},
 }
 # the A1's words for the unit-type site (every other build keeps its text, below, as it was)
 A1_UNIT_NOTE = ("unit-type table row 3 (above 8,847,360 pixels; the A1's 8K class: CD id 0, LD 0x473, multi buffer 0x476, ES 0x479, which DO have memory "
                 "on the A1 but give no CD frame buffer, and whose ES block is the alternative of the 4K LD / multi blocks in one 304.7 MB block, so a "
                 "single-core 4K channel cannot take them) := row 2 (the 4K class: frame buffer CD 0x486, LD 0x474, multi buffer 0x477, ES buffer "
                 "0x47a). While applied, 8K recordings get the 4K blocks too: do not record 8K")
-MP4_REG = 6                              # the register the track config holds the height in (A6700: w5)
+# the A7R V's words for the same site (2026-11-29): its main-processor DmmCfg gives the 8K class the A1's blocks
+A7R5_UNIT_NOTE = A1_UNIT_NOTE.replace("the A1's 8K class", "the A7R V's 8K class").replace("on the A1 but", "on the A7R V but")
+# the A7CR's words for the same site (2026-11-29): the A7C II's tables and code, but its main-processor DmmCfg gives the 8K class's ids the A7R V's
+# blocks, and the A7CR records no 8K
+A7CR_UNIT_NOTE = ("unit-type table row 3 (above 8,847,360 pixels; the 8K class: CD id 0, LD 0x473, multi buffer 0x476, ES 0x479, which DO have memory "
+                  "in the A7CR's main-processor DmmCfg (the A7R V's blocks; the A7C II's DmmCfg has none for them) but give no CD frame buffer, and whose "
+                  "ES block is the alternative of the 4K LD / multi blocks in one 304.7 MB block, so a single-core 4K channel cannot take them) := row 2 "
+                  "(the 4K class: frame buffer CD 0x486, LD 0x474, multi buffer 0x477, ES buffer 0x47a). The A7CR has no 8K or 5.7K movie format")
+MP4_REG = 6                             # the register the track config holds the height in (A6700: w5)
 DSIZE, DTAIL = 0x90, 0                   # descriptor size; how much lower the fields from +0x5c on sit (ZV-E1: 8)
 
 
@@ -204,7 +228,7 @@ def build(fam, lm, av, level6):
     rows = [struct.unpack_from("<4I", av, UNIT_TABLE + 0x10 * k) for k in range(5)]
     assert rows[2] == (0x486, 0x474, 0x477, 0x47A) and rows[3] == (0, 0x473, 0x476, 0x479) and rows[4] == rows[2], rows
     d.add("av-cam.bin", av, "A0-unit", UNIT_TABLE + 0x30, struct.pack("<4I", *rows[2]),
-          A1_UNIT_NOTE if BUILD == "a1_400" else
+          A1_UNIT_NOTE if BUILD == "a1_400" else A7R5_UNIT_NOTE if BUILD == "a7r5_400" else A7CR_UNIT_NOTE if BUILD == "a7cr_201" else
           ("unit-type table row 3 (above 8,847,360 pixels; ids 0, 0x473, 0x476, 0x479, none of which has memory on this camera) := row 2 "
            "(the 4K class: frame buffer CD 0x486, LD 0x474, multi buffer 0x477, ES buffer 0x47a)") if BUILD != "a1m2_400" else
           ("unit-type table row 3 (above 8,847,360 pixels; the A1 II's 8K class: no CD (id 0, skipped by its memory function 0x22c9e8), LD 0x473, "
@@ -306,7 +330,9 @@ def main():
         # 2026-11-26: and the A1 II 4.00 (ogfile2560_hs_s_a1m2_v2): the A7 IV's writer moved by +0x15c4 (mp4_meta_sites.SHIFTED).
         # 2026-11-26: and the A6700 2.00 (ogfile2560_hs_s_a6700_v2): its writer is another compile (track config 0x1ec14c, height in w5).
         # 2026-11-28: and the A1 4.00 (ogfile2560_hs_s_a1_v2): the A7 IV's writer moved by -0x3f3c (mp4_meta_sites.SHIFTED).
-        assert not level6 and SUFFIX in ("", "_fx3", "_fx2", "_c2", "_fx30", "_a1m2", "_a6700", "_a1"), "--meta: the A7 IV, FX3, FX2, A7C II, FX30, A1 II and A6700 3840x2560 union designs only"
+        # 2026-11-29: and the A7R V 4.00 (ogfile2560_hs_s_a7r5_v2): the A7 IV's writer moved by -0x15c (mp4_meta_sites.SHIFTED).
+        # 2026-11-29: and the A7CR 2.01 (ogfile2560_hs_s_a7cr_v2): its libmpr.so is the A7C II's (the writer at the A7C II's offsets, -0x390c).
+        assert not level6 and SUFFIX in ("", "_fx3", "_fx2", "_c2", "_fx30", "_a1m2", "_a6700", "_a1", "_a7r5", "_a7cr"), "--meta: the A7 IV, FX3, FX2, A7C II, FX30, A1 II and A6700 3840x2560 union designs only"
         import mp4_meta_sites
         fam, fmt, du, picked_u = built[-1]
         dm = Design(f"ogfile2560_hs_s{SUFFIX}_v{3 if RATE30 else 2}", du.title + "; the MP4 headers (tkhd, stsd, Sony's PROF) say 3840x2560")
@@ -322,7 +348,8 @@ def main():
                                                     "(NonRealTimeMeta) is unchanged: its size keys the videoCodec name lookup" % {"a7iv_602": "0x222b18", "fx3_702": "0x21fec4",
                                                                                                     "fx2_101": "0x21f364", "a7c2_201": "0x21f20c",
                                                                                                     "fx30_601": "0x21fef0", "a1m2_400": "0x2240dc",
-                                                                                                    "a6700_200": "0x1ec14c", "a1_400": "0x21ebdc"}[BUILD],
+                                                                                                    "a6700_200": "0x1ec14c", "a1_400": "0x21ebdc",
+                                                                                                    "a7r5_400": "0x2229bc", "a7cr_201": "0x21f20c"}[BUILD],
                                             "sites": [{"file_off": hex(a), "stock": f"{w[0]} {w[1]}", "note": why} for a, _, w, why in meta],
                                             "checked": {"a7iv_602": "build/emu_mp4_meta.py -> evidence/pipeline/mp4_meta_emu.json",
                                                         "fx3_702": "build/emu_mp4_meta.py --build fx3_702 -> evidence/fx3/mp4_meta_emu_fx3.json",
@@ -331,10 +358,14 @@ def main():
                                                         "fx30_601": "build/emu_mp4_meta.py --build fx30_601 -> evidence/fx30/encoder/mp4_meta_emu_fx30.json",
                                                         "a1m2_400": "build/emu_mp4_meta.py --build a1m2_400 -> evidence/a1m2/encoder/mp4_meta_emu_a1m2.json",
                                                         "a6700_200": "build/emu_mp4_meta.py --build a6700_200 -> evidence/a6700/encoder/mp4_meta_emu_a6700.json",
-                                                        "a1_400": "build/emu_mp4_meta.py --build a1_400 -> evidence/a1/encoder/mp4_meta_emu_a1.json"}[BUILD]}}
+                                                        "a1_400": "build/emu_mp4_meta.py --build a1_400 -> evidence/a1/encoder/mp4_meta_emu_a1.json",
+                                                        "a7r5_400": "build/emu_mp4_meta.py --build a7r5_400 -> evidence/a7r5/encoder/mp4_meta_emu_a7r5.json",
+                                                        "a7cr_201": "build/emu_mp4_meta.py --build a7cr_201 -> evidence/a7cr/mp4_meta_emu_a7cr.json"}[BUILD]}}
         built.append(("hs_s", fmt, dm, picked_u))
     if RATE30:                                       # only the union design with the header heights: the v1 / v2 files keep their 24p/25p content
-        assert "--meta" in sys.argv and SUFFIX == "_fx3" and not level6, "--rate30: the FX3 union design with --meta only"
+        # 2026-11-29: the A7R V 4.00 as well (ogfile2560_hs_s_a7r5_v3): its 29.97p 3840x2160 long-GOP descriptors are all UseCore 0, as the FX3's
+        # 2026-11-29: and the A7CR 2.01 (ogfile2560_hs_s_a7cr_v3): the A7C II's / A7 IV's descriptors, the same 14 at rate code 2, all UseCore 0
+        assert "--meta" in sys.argv and SUFFIX in ("_fx3", "_a7r5", "_a7cr") and not level6, "--rate30: the FX3 (or A7R V) union design with --meta only"
         built = built[-1:]
     designs = []
     for fam, fmt, d, picked in built:

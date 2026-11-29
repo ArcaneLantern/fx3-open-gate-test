@@ -25,6 +25,20 @@ Not built: the FX6's variant that retags the HD layout's plane instead (dmm7slot
 Checks: the fit of both layouts, the spare key, and the A7S III's own allocator (emu_dmm_server.py, a7s3_501) on the stock and the
 changed tables, in the states a camera can be in when the words land. Writes modding/designs/dmm7slot_s3_v1.json and
 evidence/a7s3/dmm7slot_s3_emu.json. Design only: nothing is sent to a camera. Never run on a camera.
+
+v1 IS WRONG ON THESE BODIES (2026-11-29, F1263; modding/A7S3_PORT.md section 34). The HD layout's one 4K plane starts at 92,897,280 of the
+106,954,752-byte block (behind 28 slots of key 0x3f6), so enlarging it puts the layout 884,736 bytes over the block: the allocator then refuses
+the first request (this script printed "1 x refused" from the start), and on the cameras movie mode froze (FX3 NTSC: fx3-open-gate-test issue 11;
+ZV-E1 NTSC and PAL: zve1-open-gate-test issue 13, where Maximapple found the cause; A7S III: the tester's dump of 2026-11-29 never reached the 4K
+mode). The FX6 survived the refusal; these bodies do not. Without that word the plane fits by its declared size but the camera writes the whole
+picture from the plane's start (1.25 bytes per pixel, whatever the size), and only 14,057,472 bytes lie between that start and the block's end:
+rows 2662 on are lost in the frames that use it (seen on a PAL ZV-E1).
+
+--spacer (dmm7slot_s3_v2 / dmm7slot_fx3_v2 / dmm7slot_zv_v5, steps N16 / N17): v1's ten words and two more, the HD layout's LAST 0x3f6 slot
+becomes an 8,192-byte spacer (key 0x7fd). Key 0x3f6 has no memory id in the id table on any of the three bodies, so nothing can ask for those
+slots. The HD plane then starts at 89,587,712 and has 17,367,040 bytes to the block's end; both layouts fit. This is Maximapple's N16
+(zve1-open-gate-test pull request 16, which RAN on a PAL ZV-E1: 0 bad frames in 3,108), rebuilt here from the file for each body; the ZV-E1's
+output equals that pull request's dmm7slot_zv_v5 word for word.
 """
 import hashlib
 import json
@@ -49,7 +63,10 @@ BUILDS = {"a7s3_501": {"name": "dmm7slot_s3_v1", "hd": 0x29, "uhd": 0x2B, "reade
                        "evidence": "evidence/zve1/dmm7slot_zv_emu.json", "ev": "one ZV-E1, 2026-11-24"}}
 BUILD = sys.argv[sys.argv.index("--build") + 1] if "--build" in sys.argv else "a7s3_501"
 _B = BUILDS[BUILD]
-NAME = _B["name"]
+SPACER = "--spacer" in sys.argv                         # v2: v1 + the HD layout's last 0x3f6 slot as a spacer (F1263)
+NAME2 = {"a7s3_501": "dmm7slot_s3_v2", "fx3_702": "dmm7slot_fx3_v2", "zve1_202": "dmm7slot_zv_v5"}[BUILD]
+NAME = NAME2 if SPACER else _B["name"]
+HD_KEY, SPACER_BYTES = 0x3F6, 8192                     # the HD layout's 28 small slots; the spacer's size (pull request 16's)
 KEY, HD_GROUP, UHD_GROUP, PARENT = 0x3F1, _B["hd"], _B["uhd"], 0x39
 PARENT_SIZE = 106_954_752
 PICTURE = (4224, 2816)
@@ -105,7 +122,33 @@ def design(cfg):
     sites += [(ra(u) + 12, w32(OLD), w32(NEW), u, f"4K layout {UHD_GROUP:#x}, plane {k + 1} of 8: size {big}") for k, u in enumerate(g_4k["units"][:7])]
     sites += [(ra(last) + 8, w32(KEY), w32(SPARE_KEY), last, f"4K layout {UHD_GROUP:#x}, plane 8: key {KEY:#x} -> {SPARE_KEY:#x} (it leaves the pool)"),
               (ra(last) + 12, w32(OLD), w32(SPARE_SIZE), last, f"4K layout {UHD_GROUP:#x}, plane 8: size {OLD:,} -> {SPARE_SIZE:,}")]
+    if SPACER:
+        small = g_hd["units"][:-1]
+        assert [u["key"] for u in small] == [HD_KEY] * 28 and {u["size"] for u in small} == {3_317_760}
+        assert not cfg.ids_by_key.get(HD_KEY), "a memory id asks for key 0x3f6: the spacer would take a slot something uses"
+        sp = small[-1]
+        sites += [(ra(sp) + 8, w32(HD_KEY), w32(SPARE_KEY), sp, f"HD layout {HD_GROUP:#x}, its last {HD_KEY:#x} slot (28 of 28): key -> {SPARE_KEY:#x} "
+                                                                f"(no memory id asks for key {HD_KEY:#x}; {SPARE_KEY:#x} is in no record and no id row)"),
+                  (ra(sp) + 12, w32(3_317_760), w32(SPACER_BYTES), sp, f"HD layout {HD_GROUP:#x}, that slot: size 3,317,760 -> {SPACER_BYTES:,} (the 4K "
+                                                                       f"plane after it then starts 3,309,568 bytes earlier and the whole picture fits before the block's end)")]
     return sorted(sites, key=lambda s: s[0])
+
+
+def geometry(cfg, sites):
+    """Each touched layout laid out as the firmware does (parse_dmmcfg.Config.layout: the units' alignment), with the sites' keys and sizes:
+    its total against the parent, and for every output plane the bytes from its start to the parent's end (the camera writes the whole
+    picture from a plane's start, whatever the plane's declared size: F1263)."""
+    R = P.RAM[BUILD]["unit_records"]
+    val = {a: struct.unpack("<I", n)[0] for a, o, n, u, _ in sites}
+    out = {}
+    for gid in (HD_GROUP, UHD_GROUP):
+        g = next(g for g in cfg.groups if g["gid"] == gid)
+        units = [dict(u, key=val.get(R + u["seq"] * 0x14 + 8, u["key"]), size=val.get(R + u["seq"] * 0x14 + 12, u["size"])) for u in g["units"]]
+        offs, total = cfg.layout(dict(g, units=units), 0)
+        planes = [{"offset": o, "declared": u["size"], "room_to_block_end": PARENT_SIZE - o, "holds_picture": PARENT_SIZE - o >= NEED and u["size"] >= NEED}
+                  for u, o in zip(units, offs) if u["key"] == KEY]
+        out[hex(gid)] = {"total": total, "parent": PARENT_SIZE, "spare": PARENT_SIZE - total, "output_planes": planes}
+    return out
 
 
 def guards_for(cfg, sites, table):
@@ -209,6 +252,28 @@ def emulate(cfg, words):
     return res
 
 
+def plane_rooms(cfg, words):
+    """The planes the firmware's own allocator hands out with the words in (nothing open when written): each plane's address and the bytes
+    from it to the end of the 0x39 block it lies in. The camera writes the whole picture (NEED bytes) from that address (F1263)."""
+    s = E.Server(cfg.data, cfg)
+    assert s.init() == 0
+    for a, _, n, *_ in words:
+        s.uc.mem_write(a, n)
+    blocks = sorted(cfg.bases(PARENT))
+    out = []
+    for _ in range(20):
+        e = s.open(MEM_ID)
+        if not e["ok"]:
+            out.append({"result": e["result"].split(" (")[0]})
+            continue
+        x = e["extents"][0]
+        addr = int(x["address"], 16)
+        blk = [b for b in blocks if b <= addr < b + PARENT_SIZE]
+        assert len(blk) == 1, (hex(addr), [hex(b) for b in blocks])
+        out.append({"address": hex(addr), "block": hex(blk[0]), "offset": addr - blk[0], "size": x["size"], "room_to_block_end": blk[0] + PARENT_SIZE - addr})
+    return out
+
+
 def main():
     E.use_build(BUILD)
     cfg = P.Config(P.find_file(BUILD), BUILD)
@@ -217,7 +282,7 @@ def main():
     table = ram_table(cfg)
     base, data, at = table
     sites = design(cfg)
-    assert NEED <= NEW and NEW % 0x10000 == 0 and len(sites) == 10
+    assert NEED <= NEW and NEW % 0x10000 == 0 and len(sites) == (12 if SPACER else 10)
     limit = key_limit(img)
     assert SPARE_KEY < limit and SPARE_KEY not in cfg.units_by_key and SPARE_KEY not in cfg.region_by_key
     assert not any(SPARE_KEY in r["keys"] for r in cfg.ids)
@@ -227,16 +292,35 @@ def main():
     # the FX6's design, word for word, at this build's records: the same records (HD layout's last, the 4K layout's eight) and fields
     fx = json.loads((ROOT / "modding/designs/dmm7slot_fx6_v1.json").read_text(encoding="utf8"))
     fx_new = sorted(s["new"] for s in fx["sites"])
-    assert len(fx["sites"]) == 10 and sorted(n.hex() for _, _, n, *_ in sites) == sorted(x if x != w32(14_745_600).hex() else w32(NEW).hex() for x in fx_new)
+    v1_sites = [s for s in sites if not (s[3]["key"] == HD_KEY)]      # without the spacer's two words: v1, the FX6's ten words
+    assert len(fx["sites"]) == 10 and sorted(n.hex() for _, _, n, *_ in v1_sites) == sorted(x if x != w32(14_745_600).hex() else w32(NEW).hex() for x in fx_new)
     stock = emulate(cfg, [])
     assert stock["nothing open when written"] == ["17 x 13,271,040", "3 x no group offers the key now"], stock
     emu = {"stock": stock, NAME: emulate(cfg, sites)}
     full = "9 planes open when written, all released, then asked again"
     for k, v in emu[NAME].items():
         assert not any("13,271,040" in x for x in v), (k, v)   # no small plane is ever handed out once the words are in
-    assert any(("14 x %s" % f"{NEW:,}") in x for x in emu[NAME][full]), emu[NAME][full]
     fit = fits(cfg, sites)
     assert fit[hex(UHD_GROUP)]["spare"] >= 0
+    geo = geometry(cfg, sites)
+    rooms = plane_rooms(cfg, sites)
+    if SPACER:
+        # F1263: every touched layout fits its block, every output plane holds the whole picture from its start, and the firmware's own
+        # allocator never refuses: 15 planes (7 + 7 + the HD layout's one), each with the picture's bytes before its block's end
+        assert all(v["spare"] >= 0 for v in geo.values()), geo
+        assert all(p["holds_picture"] for v in geo.values() for p in v["output_planes"]), geo
+        for k, v in emu[NAME].items():
+            assert not any("refused" in x for x in v), (k, v)
+        assert emu[NAME]["nothing open when written"] == ["15 x %s" % f"{NEW:,}", "5 x no group offers the key now"], emu[NAME]
+        assert emu[NAME][full] == ["15 x %s" % f"{NEW:,}", "5 x no group offers the key now"], emu[NAME][full]
+        got = [r for r in rooms if "address" in r]
+        assert len(got) == 15 and all(r["room_to_block_end"] >= NEED and r["size"] == NEW for r in got), rooms
+        hd_plane = geo[hex(HD_GROUP)]["output_planes"][0]
+        assert hd_plane["offset"] == 27 * 3_317_760 + SPACER_BYTES and hd_plane["room_to_block_end"] == 17_367_040, hd_plane
+        assert sum(1 for r in got if r["offset"] == hd_plane["offset"]) == 1          # the allocator hands out the HD layout's plane there
+    else:
+        assert any(("14 x %s" % f"{NEW:,}") in x for x in emu[NAME][full]), emu[NAME][full]
+        assert geo[hex(HD_GROUP)]["spare"] < 0               # what v1 does (F1263): kept so that the shipped v1 regenerates unchanged
     d = {"design": NAME, "build": BUILD, "camera": _B["camera"], "kind": "ram_words",
          "title": f"Output planes for a {PICTURE[0]} x {PICTURE[1]} picture: seven 4K-layout planes of {NEW:,} bytes, the eighth out of the pool, and the HD layout's plane enlarged",
          "status": "built from the firmware's file and run in the %s's own allocator; NEVER RUN ON A CAMERA. The same ten words with 14,745,600 ran on an FX6 (dmm7slot_fx6_v1)" % _B["short"],
@@ -257,18 +341,48 @@ def main():
          "not_shown": (["anything on an A7S III", "that 1.25 bytes per pixel holds in every record format (it held for XAVC HS 4K 4:2:2 10-bit at 3840 x 2560, F979)"]
                        if BUILD == "a7s3_501" else
                        ["anything on a camera of this model", "that 1.25 bytes per pixel holds in every record format (3840 x 2560 records in the stock planes: %s)" % _B["ev"]]) + ["what the camera's picture pipeline does with the one refused request after a full release (the FX6 ran with it)"]}
+    if SPACER:
+        ran = {"zve1_202": "RAN ON A PAL ZV-E1 as pull request 16's N16 (0 bad frames in 3,108 decoded, 25p; Maximapple); not run on an NTSC ZV-E1",
+               "a7s3_501": "NOT RUN ON AN A7S III. The same twelve words (with the ZV-E1's addresses) ran on a PAL ZV-E1 as pull request 16's N16",
+               "fx3_702": "NOT RUN ON AN FX3. The same twelve words (with the ZV-E1's addresses) ran on a PAL ZV-E1 as pull request 16's N16"}[BUILD]
+        d.update({
+            "title": f"Output planes for a {PICTURE[0]} x {PICTURE[1]} picture: {_B['name']}'s ten words and the HD layout's last 0x3f6 slot as an "
+                     f"{SPACER_BYTES:,}-byte spacer, so that both layouts fit their block and every plane holds the whole picture",
+            "status": "built from the firmware's file and run in the %s's own allocator (15 planes, no refusal); %s" % (_B["short"], ran),
+            "credit": "the memory model, the seven-plane idea and the ten words: fx6-open-gate-test issue 2 (Mininoob); the cause of the frozen movie mode "
+                      "and the spacer: zve1-open-gate-test issue 13 and pull request 16 (Maximapple)",
+            "generated_by": "build/build_dmm_s3.py --spacer" + ("" if BUILD == "a7s3_501" else " --build " + BUILD),
+            "replaces": _B["name"] + " (F1263): its enlarged HD-layout plane puts that layout 884,736 bytes over its block; the allocator refuses the "
+                        "first request and movie mode froze on the FX3, the ZV-E1 and (by its dump) the A7S III",
+            "geometry": geo, "plane_rooms": rooms,
+            "restore": "the old words (step N17; it also puts back the ten words of %s, skipping the two that are still stock), or a cold boot" % _B["name"],
+            "while_applied": ["15 output planes instead of 17 (two 4K layouts of seven, the HD layout's one)", "27 of the HD layout's 28 0x3f6 slots (no memory id asks for any)",
+                              "shoot 4K only; HD and S&Q are not tested with it"],
+            "not_shown": ["anything on a camera of this model" if BUILD != "zve1_202" else "anything on an NTSC ZV-E1",
+                          "that nothing reaches key 0x3f6 by another path than the id table (no id row names it; pull request 16's camera ran without it)",
+                          "that 1.25 bytes per pixel holds in every record format"]})
     (ROOT / f"modding/designs/{NAME}.json").write_text(json.dumps(d, indent=1) + "\n", encoding="utf8", newline="\n")
     ev = {"build": BUILD, "dmmcfg_sha256": sha, "generated_by": "build/build_dmm_s3.py", "memory_id": hex(MEM_ID), "key": hex(KEY),
           "allocator": "cpapp-b.bin's own DMM module run alone (build/emu_dmm_server.py, " + BUILD + "; --selfcheck passes): one CPU, requests made as plain calls, "
                        "no other user of the parent block",
           "layouts": fit, "requests_for_an_output_plane": emu, "spare_key_limit": hex(limit)}
-    (ROOT / _B["evidence"]).write_text(json.dumps(ev, indent=1) + "\n", encoding="utf8", newline="\n")
+    evpath = _B["evidence"]
+    if SPACER:
+        ev.update({"generated_by": "build/build_dmm_s3.py --spacer", "geometry": geo, "plane_rooms": rooms})
+        evpath = str(Path(evpath).with_name(NAME + "_emu.json").as_posix())
+    (ROOT / evpath).write_text(json.dumps(ev, indent=1) + "\n", encoding="utf8", newline="\n")
     print(NAME, len(d["sites"]), "sites,", len(d["guards"]), "guards; plane", f"{NEW:,}", "for", f"{NEED:,}")
     for name, r in emu.items():
         print(name)
         for k, v in r.items():
             print("   %-90s %s" % (k, v))
     print("layouts:", fit, "| key limit", hex(limit))
+    for gid, v in geo.items():
+        print("geometry %s: total %s, spare %s; output planes (offset, declared, room to the block's end, holds %s):" % (gid, f"{v['total']:,}", f"{v['spare']:,}", f"{NEED:,}"),
+              [(f"{p['offset']:,}", f"{p['declared']:,}", f"{p['room_to_block_end']:,}", p["holds_picture"]) for p in v["output_planes"]])
+    short = [r for r in rooms if "address" in r and r["room_to_block_end"] < NEED]
+    print("allocator's planes:", len([r for r in rooms if "address" in r]), "handed out;", len(short), "with less than the picture before the block's end",
+          [(r["offset"], r["room_to_block_end"]) for r in short])
 
 
 if __name__ == "__main__":

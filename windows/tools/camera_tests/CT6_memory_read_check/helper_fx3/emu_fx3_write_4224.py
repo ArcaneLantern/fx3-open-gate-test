@@ -4,7 +4,8 @@
 
   H5 / H6    levels 5 / 6 with ogh2816_fx3_v1 (ogsq_fx3_v2's cells for 0x8c0 and 0x820, the two records with the first stage passed one to one, the
              stored records of both modes in NTSC and PAL form with the ratio 27/32)
-  D16 / D17  levels 16 / 17 with dmm7slot_fx3_v1 (ten words of the run-time copy of DmmCfg.bin's unit records)
+  D16 / D17  levels 16 / 17 with dmm7slot_fx3_v1 (ten words of the run-time copy of DmmCfg.bin's unit records); no longer used, F1263
+  N16 / N17  levels 16 / 17 with dmm7slot_fx3_v2 (D16's ten words and the HD layout's spacer; apply4224 since 2026-11-29)
   K16 / K17  levels 16 / 17 with outsz4224_fx3_v1 (the output-size word)
   K19 / K20  levels 19 / 20 with ogfile4224_fx3_v1 (encoder side, MP4 header size);  J19 = ogfile4224nm_fx3_v1 (no header size; K20 puts it back)
   R19 / R20  levels 19 / 20 with ogfile4224r300_fx3_v1 (the 100M settings at 300 Mbps)
@@ -167,6 +168,54 @@ def main():
         r, t = go("D16", mem, pairs, lose=lose)
         ok(not r.bad and "NOT DONE: a step failed; every site this run touched was put back" in t and state(mem, pairs) == "stock",
            "D16 with line write %d lost: reported, and every word put back" % lose)
+
+    # ---- N16 / N17: the output planes with the HD layout's spacer (dmm7slot_fx3_v2, F1263; apply4224 uses N16 since 2026-11-29, issue 11)
+    nd = design("dmm7slot_fx3_v2")
+    dpairs, pairs = pairs, byte_pairs(word_sites(nd))
+    mem = camera()
+    before = mem.snapshot()
+    r, t = go("N16", mem, pairs)
+    ok(not r.bad and "DONE: every site holds the target bytes (apply)" in t and state(mem, pairs) == "new" and unchanged_but(mem, before, pairs),
+       "N16 on a stock camera: the twelve words are new, every other byte of the table and of the model unchanged (%d line writes)" % r.n_writes)
+    words = sorted(struct.unpack("<I", mem.read(int(s["ram_address"], 16), 4))[0] for s in nd["sites"])
+    ok(words == sorted([0xE40000] * 8 + [0x7FD, 4096, 0x7FD, 8192]), "N16: eight planes of 14,942,208 bytes; the 4K layout's ninth record 0x7fd / 4,096; the spacer 0x7fd / 8,192")
+    hd = next(g for g in cfg.groups if g["gid"] == 0x28)
+    units = [dict(u, key=struct.unpack("<I", mem.read(dmm_base + u["seq"] * 0x14 + 8, 4))[0], size=struct.unpack("<I", mem.read(dmm_base + u["seq"] * 0x14 + 12, 4))[0])
+             for u in hd["units"]]
+    offs, total = cfg.layout(dict(hd, units=units), 0)
+    ok(total <= 106_954_752 and units[-1]["key"] == 0x3F1 and 106_954_752 - offs[-1] >= 4224 * 2816 * 5 // 4,
+       "N16: the HD layout fits its block (%s of 106,954,752) and its plane has %s bytes for the 14,868,480 of the picture" % (f"{total:,}", f"{106_954_752 - offs[-1]:,}"))
+    r, t = go("N16", mem, pairs)
+    ok(not r.bad and "NOTHING TO DO" in t and r.n_writes == 0, "N16 again: nothing to do, no write")
+    r, t = go("N17", mem, pairs)
+    ok(not r.bad and "(put back)" in t and "DONE" in t and state(mem, pairs) == "stock" and mem.snapshot() == {a: before.get(a, mem.snapshot()[a]) for a in mem.pages},
+       "N17: the table is the file's again, byte for byte")
+    bad = 0
+    for g in nd["guards"]:
+        mem = camera()
+        ga = int(g["ram_address"], 16)
+        mem.write(ga, bytes([mem.read(ga, 1)[0] ^ 1]))
+        r, t = go("N16", mem, pairs)
+        bad += bool(r.bad or r.n_writes or "are not as expected; nothing is written" not in t)
+    ok(not bad, "N16 with any one of the %d guards wrong: nothing is written" % len(nd["guards"]))
+    for lose in (1, 6, 12):
+        mem = camera()
+        r, t = go("N16", mem, pairs, lose=lose)
+        ok(not r.bad and "NOT DONE: a step failed; every site this run touched was put back" in t and state(mem, pairs) == "stock",
+           "N16 with line write %d lost: reported, and every word put back" % lose)
+    mem = camera()
+    before = mem.snapshot()
+    go("D16", mem, dpairs)
+    r, t = go("N16", mem, pairs)
+    ok(not r.bad and "DONE" in t and state(mem, pairs) == "new", "N16 on a camera holding D16: only the spacer's two words are written, the state is N16's")
+    r, t = go("N17", mem, pairs)
+    ok(not r.bad and "DONE" in t and state(mem, pairs) == "stock" and state(mem, dpairs) == "stock" and mem.snapshot() == {a: before.get(a, mem.snapshot()[a]) for a in mem.pages},
+       "N17 after it: D16's ten words and the spacer are put back, the table is the file's byte for byte")
+    mem = camera()
+    go("D16", mem, dpairs)
+    r, t = go("N17", mem, pairs)
+    ok(not r.bad and "DONE" in t and state(mem, dpairs) == "stock" and state(mem, pairs) == "stock",
+       "N17 on a camera holding D16 alone: D16's ten words go back, the spacer's two (still stock) are skipped")
 
     # ---- K16 / K17: the output size
     pairs = byte_pairs(word_sites(oz))

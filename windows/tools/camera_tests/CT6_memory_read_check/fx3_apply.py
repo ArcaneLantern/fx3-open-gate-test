@@ -56,19 +56,21 @@ same software; with --movie-check this script ends by asking for movie mode (MOD
 and replug, and runs the read-only dump itself. Nothing is written in that session. Without it the script says to set Movie, and to start
 and stop a short recording if the live view is glitchy. (--no-movie-session, the earlier way to leave it out, is still accepted.)
 
-THE 4224x2816 STATE (2026-11-28, built and emulated, NOT RUN ON A CAMERA; the A7S III kit's state of the same day at the FX3's addresses): the
+THE 4224x2816 STATE (2026-11-28; output planes corrected 2026-11-29 after repo issue 11; the A7S III kit's state at the FX3's addresses): the
 central 4224 x 2816 of the sensor's 4240 x 2832, pixel for pixel (8 columns and 8 rows left out at each edge; a 4240-wide picture is refused
 by the camera's scaler, whose two units each need a width that is a multiple of 32). XAVC HS 4K and XAVC S 4K at 24p, 25p and 30p.
-  apply4224  four steps, then the screen step: D16 output planes (dmm7slot_fx3_v1: the planes of the 4K layout grow from 13,271,040 to
-             14,942,208 bytes, as the FX6 kit's memory step), H5 sensor side with the first stage passed one to one (ogh2816_fx3_v1: L5's
+  apply4224  four steps, then the screen step: N16 output planes (dmm7slot_fx3_v2: the planes of the 4K layout grow from 13,271,040 to
+             14,942,208 bytes, and the HD layout's last unused slot becomes a spacer so that its 4K plane fits; the first kit's D16 left that
+             layout over its memory block and movie mode froze, issue 11), H5 sensor side with the first stage passed one to one (ogh2816_fx3_v1: L5's
              sensor cells; front end 4240 x 2816; sampling ratio 27/32), K16 output size 4224 x 2816 (outsz4224_fx3_v1), K19 encoder side on
              both encoder cores and the MP4 header size (ogfile4224_fx3_v1). --no-meta: J19 for K19 (the MP4 headers keep 3840x2160).
              --rate300: R19 for K19 (the 100M record settings record at 300 Mbps; use a V60 / V90 or CFexpress card).
              There is NO XAVC S-I step in this state: do not record XAVC S-I 4K while it is applied.
-  putback4224  the reverse: S17, K20 (R20 with --rate300), K17, H6, D17.
+  putback4224  the reverse: S17, K20 (R20 with --rate300), K17, H6, N17 (N17 also puts back the first kit's D16).
   realrows   apply with H5 in place of L5: the new sensor side with the proven 3840x2560 output size and encoder steps (and S16, I19 as
              apply). The file is 3840 x 2560, made from 4224 x 2816 real pixels at scale 1.1 both ways (the default state squeezes the rows
-             to 2,392 first). It is the smaller test: only H5 is new in it. realrows-putback undoes it.
+             to 2,392 first). It is the smaller test: only H5 is new in it. It RAN on an NTSC FX3 (issue 11: records, plays, live view
+             right). realrows-putback undoes it.
 The three states share sites: put one back (or pull the battery for 10 seconds) before applying another. A step of one state on a camera
 holding another writes nothing and says so.
 
@@ -99,7 +101,8 @@ FIRMWARE = fx3_run.FIRMWARE
 STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen": ("S16",), "screen-putback": ("S17",),
          "playback": ("P29",), "playback-putback": ("P30",),
          # the 4224x2816 state (memory first, as the FX6 kit) and its sensor step alone into the 3840x2560 file
-         "apply4224": ("D16", "H5", "K16", "K19"), "putback4224": ("K20", "K17", "H6", "D17"),
+         # N16 / N17 since 2026-11-29 (F1263, issue 11): D16 put the HD layout over its block and movie mode froze; D16 / D17 stay pinned, unused
+         "apply4224": ("N16", "H5", "K16", "K19"), "putback4224": ("K20", "K17", "H6", "N17"),
          "realrows": ("H5", "L16", "L19"), "realrows-putback": ("L20", "L17", "H6")}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 SI_STATES = ("apply", "putback", "realrows", "realrows-putback")                                  # the states with the XAVC S-I step (3840x2560 output)
@@ -441,12 +444,14 @@ def main():
         say("  and refuses unless it can make every processor fetch the new instructions; it then writes the instructions first and the")
         say("  table word last (put back: the table word first). If anything is not as expected it writes nothing.")
     elif a.what == "apply4224":
-        say("THE 4224x2816 STATE HAS NOT RUN ON A CAMERA YET (not on an FX3, not on the A7S III it was made for). Its sensor cells are step L5's;")
-        say("  new here: the output planes (D16; the same words ran on an FX6), the first stage passed one to one (H5), the output size (K16) and")
-        say("  the encoder side on both encoder cores (%s). If the camera stops, restarts or shows no picture: that is a result too; see below."
+        say("THE CORRECTED 4224x2816 STATE HAS NOT RUN ON AN FX3 YET. The first kit (output planes D16) froze in movie mode (issue 11):")
+        say("  D16 left the HD layout over its memory block. This kit uses N16 instead (the HD layout's last unused slot as a spacer); the same")
+        say("  twelve words ran on a PAL ZV-E1 (0 bad frames in 3,108). Its sensor step H5 recorded on an NTSC FX3 in the realrows test.")
+        say("  New here: N16, the output size (K16) and the encoder side on both encoder cores (%s). If the camera stops, restarts or shows"
             % ("R19, 300 Mbps" if a.rate300 else "J19" if a.no_meta else "K19"))
+        say("  no picture: that is a result too; see below.")
     elif a.what == "realrows":
-        say("THIS TEST HAS NOT RUN ON A CAMERA YET. Only its first step (H5) is new: the output size and the encoder steps are the default state's.")
+        say("This test RAN on an NTSC FX3 (issue 11: records, plays, live view right). Only its first step (H5) differs from the default state.")
     elif applying:
         say("The first kit ran on an FX3 (2026-11-24): open gate recorded and the screen showed 3:2. New since then and not run yet: step L19")
         say("  also makes the MP4 headers say 3840x2560 (use --no-meta for the first kit's encoder step), and since 2026-11-26 the open gate")

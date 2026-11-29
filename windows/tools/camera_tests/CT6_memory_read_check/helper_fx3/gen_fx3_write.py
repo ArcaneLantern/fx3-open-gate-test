@@ -149,6 +149,7 @@ DMM_UNITS = (0x1F7F90C, 0x1F7F90C + 0x14 * 1205)     # the run-time copy of DmmC
 WORD_REGIONS = {"outsz2560_fx3_v1": ((SIZE_TABLE,), ()),
                 "outsz4224_fx3_v1": ((SIZE_TABLE,), ()),
                 "dmm7slot_fx3_v1": ((DMM_UNITS,), ()),
+                "dmm7slot_fx3_v2": ((DMM_UNITS,), ()),         # N16 / N17 (F1263): v1 + the HD layout's last 0x3f6 slot as a spacer
                 # the picture-ratio function's 16:9 constants, the de-squeeze calculator's ratio words, the two compares of the 2.0x crop and the
                 # three frame tables; a guard may also lie in the fit-mode function and its tables, the two calculators or the crop function
                 "lcd32dsq_fx3_v1": (((0x1DF6A8, 0x1DF6B0), (0x1DF700, 0x1DF718), (0x1DF7B8, 0x1DF7C0), (0x5FAF34, 0x5FAF38), (0x5FAF68, 0x5FAF6C),
@@ -327,6 +328,7 @@ if __name__ == "__main__":
     print("mp header, XAVC S-I 4K + 29.97p (I19 / I20 since 2026-11-26):", mp_header("ogfilesi2560_fx3_v2"))
     print("4224x2816 state. sites header (H5 / H6):", sites_header_multi("ogh2816_fx3_v1", ratio=(27, 32), records_of_v1=False))
     print("   words header, output planes (D16 / D17):", words_header("dmm7slot_fx3_v1"))
+    print("   words header, output planes with the HD spacer (N16 / N17, F1263):", words_header("dmm7slot_fx3_v2"))
     print("   words header, output size (K16 / K17):", words_header("outsz4224_fx3_v1"))
     for n in ("ogfile4224_fx3_v1", "ogfile4224nm_fx3_v1", "ogfile4224r300_fx3_v1"):
         print("   mp header %s:" % n, mp_header(n))
