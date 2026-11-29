@@ -80,6 +80,10 @@ SHIFTED["a1_400"] = -0x3F3C
 # the contributed ogfile2560_hs_s_s3_v2 (0x223cc4, 0x223d10; repo a7siii-open-gate-test, pull request 4); all nine size sites hold the A7 IV's
 # instructions there (check(), run by build_og57.py --build a7s3_501 --meta). Checked by build/emu_mp4_meta.py --build a7s3_501.
 SHIFTED["a7s3_501"] = 0x1134
+# ZV-E1 2.02 (2026-11-28, the ZV-E1's 4224x2816 state): the A7 IV's writer moved by -0x1ae04. The two 4K heights are the sites of the contributed
+# ogfile2560_hs_s_zv_v2 (0x207d8c, 0x207dd8; repo zve1-open-gate-test, pull request 2, which ran on a ZV-E1); all nine size sites hold the A7 IV's
+# instructions there (check(), run by build_og57.py --build zve1_202 --meta). Checked by build/run_og4224_emu_s3.py --build zve1_202.
+SHIFTED["zve1_202"] = -0x1AE04
 
 
 # A6700 2.00 (2026-11-26, modding/A6700_PORT_ENCODER.md): the same writer source in another compile (libmpr.so 3,180,832 bytes). Track config

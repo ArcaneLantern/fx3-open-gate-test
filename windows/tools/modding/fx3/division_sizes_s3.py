@@ -16,7 +16,12 @@ same way on this job (two units: 4736 accepted, 4768 and 4704 refused).
 
   C:\\Python313\\python.exe -B build/division_sizes_s3.py          writes evidence/a7s3/division_sizes_s3.json
   C:\\Python313\\python.exe -B build/division_sizes_s3.py --build fx3_702     writes evidence/fx3/division_sizes_fx3.json
+  C:\\Python313\\python.exe -B build/division_sizes_s3.py --build zve1_202    writes evidence/zve1/division_sizes_zve1.json
 Nothing is hardware; no camera is involved.
+
+--build zve1_202 (2026-11-28, the ZV-E1's 4224x2816 state): the ZV-E1 2.02 app is of the A7 IV's generation. Its job is 0x4e80e8 (match_thumb from the
+A7 IV's and from the A7S III's, one hit; diff_consts against the A7 IV aligns 1386 of 1479 instructions), log print 0xb268ac, division objects
+0x169d110, and all nine vtables are the A7 IV's moved by +0x128530 (the table 0xe5d614 holds the job's six callees).
 
 --build fx3_702 (2026-11-28, the FX3's 4224x2816 state): the FX3 7.02 coprocessor app is the A7S III's relinked. Its job is 0x43a4f4 (match_thumb
 from 0x444a74, one hit; diff_consts aligns 1393 of 1479 instructions, every difference relocated), log print 0x9e6684, division objects 0x118dab0
@@ -37,10 +42,12 @@ import locate_file  # noqa: E402
 BUILDS = {"a7s3_501": {"job": 0x444A74, "log": 0x9FAA12, "obj": -0x2B8D8, "vt": -0x29DD4, "vt_one": 0xD0B9D0, "out": "evidence/a7s3/division_sizes_s3.json",
                        "name": "A7S III", "works": "F979"},
           "fx3_702": {"job": 0x43A4F4, "log": 0x9E6684, "obj": -0x52CF0, "vt": -0x29DD4 - 0x1D028, "vt_one": 0xD0B9D0 - 0x1D028,
-                      "out": "evidence/fx3/division_sizes_fx3.json", "name": "FX3", "works": "two FX3s, 2026-11-24"}}
+                      "out": "evidence/fx3/division_sizes_fx3.json", "name": "FX3", "works": "two FX3s, 2026-11-24"},
+          "zve1_202": {"job": 0x4E80E8, "log": 0xB268AC, "obj": 0x169D110 - 0x11E07A0, "vt": 0x128530, "vt_one": 0xD3578C + 0x128530,
+                       "out": "evidence/zve1/division_sizes_zve1.json", "name": "ZV-E1", "works": "one ZV-E1, 2026-11-24", "target": 0x1A00000}}
 BUILD = sys.argv[sys.argv.index("--build") + 1] if "--build" in sys.argv else "a7s3_501"
 _B = BUILDS[BUILD]
-JOB, LOG, TARGET = _B["job"], _B["log"], 0x1400888      # the result block is handed over by pointer: any free RAM (the A7S III's own block)
+JOB, LOG, TARGET = _B["job"], _B["log"], _B.get("target", 0x1400888)      # the result block is handed over by pointer: any free RAM
 RELOC = {"0x11df400": 0x11DF400 + _B["obj"], "0x11e07a0": 0x11E07A0 + _B["obj"]}
 OBJ = (0x11DF400, 0x11E0FA0, _B["obj"])              # the objects' pointers to each other move with them
 VT = (0xD34F00, 0xD35500, _B["vt"])                  # their vtables: one block (found by the job's own callees in the table of 0xd350e4)
@@ -68,7 +75,8 @@ def run_division(image, seed, source, dest, engines):
     uc = unicorn.Uc(unicorn.UC_ARCH_ARM, unicorn.UC_MODE_ARM)
     uc.mem_map(0x108000, (len(image) + 4095) // 4096 * 4096)
     uc.mem_write(0x108000, image)
-    uc.mem_map(0x1100000, 0x400000)                  # globals and division objects
+    ram = max(0x1100000, (0x108000 + len(image) + 0xFFFFF) & ~0xFFFFF)   # globals and division objects: after the image (it is longer on the ZV-E1)
+    uc.mem_map(ram, 0x2000000 - ram)
     uc.mem_map(0x2C20000, 0x10000)                   # input and auxiliary records from the A7 IV's stock snapshot
     uc.mem_map(0x3000000, 0x20000)                   # stack and return sentinel
     uc.reg_write(arm.UC_ARM_REG_C1_C0_2, uc.reg_read(arm.UC_ARM_REG_C1_C0_2) | (0xF << 20))

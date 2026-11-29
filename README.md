@@ -39,7 +39,7 @@
 |---|---|---|
 | `check_readonly.cmd` | Confirms the camera runs the 7.02 software the port was made from and reads what every patch site holds. Verdict READY / NOT READY | No |
 | `dump_info.cmd` | The same, plus facts for the port: memory map, the camera's own logs, sensor register state, internal tables, the display tables (panel type, screen shape, de-squeeze shapes) | No |
-| `open_gate_apply.cmd` | Applies the default state in five steps: open gate (24p, and 30p / 25p), the screen at 3:2 with De-Squeeze Display set for it, then XAVC S-I 4K. Ends with one read-only session | **Yes: memory only** |
+| `open_gate_apply.cmd` | Applies the default state in five steps: open gate (24p, and 30p / 25p), the screen at 3:2 with De-Squeeze Display set for it, then XAVC S-I 4K. All in one USB connection, after the read-only check | **Yes: memory only** |
 | `open_gate_apply_only_24p.cmd` | The default state with the previous sensor step: open gate at 24p only, NTSC only | **Yes: memory only** |
 | `open_gate_apply_no_screen.cmd` | Only the three open-gate steps | **Yes: memory only** |
 | `open_gate_apply_no_si.cmd` | The default state without the XAVC S-I 4K step (XAVC HS 4K and XAVC S 4K only, as the first version) | **Yes: memory only** |
@@ -55,6 +55,13 @@
 | `playback_fix_putback.cmd` | Puts the playback step back | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or to its settings.
+
+## One USB connection, and the desktop window (2026-11-29, not run on an FX3 yet)
+
+- **One connection for the whole run.** Every write launcher now sends all its steps in **one** USB connection: plug in once and leave the cable in until the script says it is finished. The script starts with this kit's read-only check (the same program `check_readonly` runs) in that connection and writes nothing unless it says VERDICT READY, so a separate `check_readonly` run first is no longer needed. Each step is still the same pinned program, checked the same way, and the run stops at the first step that does not end in DONE or NOTHING TO DO. This way of running has worked on an A7 IV and an FX2; **it has not run on an FX3 yet**. If a run stops at its second step saying the camera may not take a second program in one session, cold boot and run it again with `--replug` added (the old way: one connection per step, with an unplug and replug between, after a saved READY check).
+- **The closing read-only session is now optional**: add `--movie-check` (or tick the box in the window or the app) to have it after an apply. Without it the script says what to do instead.
+- **The desktop window**: `windows/open_gate_window.cmd`, `macos/open_gate_window.command` open a window with every write launcher as a button, the boxes *Replug between steps* and *Movie check after apply*, the extra options, Self-test and Dry run. It runs the same script as the launchers and asks its questions in dialogs; on macOS it asks for your password once per run. It needs a Python with Tk (python.org's installer has it). Not run with a camera yet; more in `desktop/README.md`.
+- **Android app 0.8**: the same one connection; a *Replug between steps* box and a *Movie check after apply* box.
 
 ## Before you start
 
@@ -87,13 +94,13 @@ If macOS refuses to open a .command file ("unidentified developer" or "could not
 
 1. Install the APK (allow installing from unknown sources). It installs beside the A7 IV and A7S III apps; they do not share anything on the phone.
 2. Set the camera as for the PC (below), and also **USB Power Supply: Off**, or it charges from the phone.
-3. **1. Read-only check** first: the apply starts only after a check on this phone said READY. Then **2. Apply to camera**. The "Screen step" box chooses between the four-step apply (ticked) and the three open-gate steps only. The "XAVC S-I 4K step" box (ticked) adds the S-I step to the apply and the put back (app 0.4). The "24p only" box (unticked) takes the previous, 24p-only sensor step (app 0.6).
+3. **Apply to camera** starts with the read-only check in the same connection (app 0.8): nothing is written unless it says READY. **Read-only check** on its own still works. The "Screen step" box chooses between the four-step apply (ticked) and the three open-gate steps only. The "XAVC S-I 4K step" box (ticked) adds the S-I step to the apply and the put back (app 0.4). The "24p only" box (unticked) takes the previous, 24p-only sensor step (app 0.6).
 4. When Android asks to open *FX3 Open Gate* for the camera, tick **Always** and press OK. It comes up twice: once in Mass Storage, once in service mode.
-5. When the log says **unplug and plug in again**, do that with the phone cable. Never switch the camera off.
+5. Leave the cable in until the log says the run is finished (with *Replug between steps* ticked: when the log says **unplug and plug in again**, do that with the phone cable). Never switch the camera off.
 6. **Stop waiting** ends a wait for the camera. It never interrupts a step that is talking to the camera.
 7. Afterwards, **Export logs** writes a zip to `Download/FX3-OpenGate/` on the phone: send that zip back.
 
-**Playback fix (untested)** and **Playback put back** run the playback step and its put back (app 0.3). Like the apply, they start only after a check on this phone said READY.
+**Playback fix (untested)** and **Playback put back** run the playback step and its put back (app 0.3). Like the apply, they start with the read-only check in the same connection.
 
 **Self-test** and **Dry run** need no camera and send nothing.
 
@@ -152,10 +159,10 @@ All of it is the preview only: the recorded file does not change. The camera its
 
 1. In the menu, set File Format XAVC S 4K (or XAVC HS 4K) and 24p (or 30p / 25p). APS-C/Super 35 off, S&Q off. De-Squeeze Display Off for now.
 2. Select a still mode. Then pull the battery for 10 seconds and switch on, so that nothing of an earlier run is left. The camera starts in the still mode. Do not go into Movie yet.
-3. Connect USB and run `windows/check_readonly.cmd`. It must say VERDICT READY.
-4. Run `windows/open_gate_apply.cmd`. It starts only if your newest saved check or dump says READY. It asks for the firmware version and for a typed YES.
-5. It runs five steps. Between steps it asks you to **unplug and replug the USB cable. Do not switch the camera off and do not pull the battery** until the script says it is finished: either one removes what was applied.
-6. After the five steps the script asks for one more session, which only reads. **Unplug USB, set Movie, look at the screen, and plug in again.** The script then runs the read-only dump by itself and prints the rear panel's type.
+3. Connect USB. (`windows/check_readonly.cmd` first is no longer needed: the apply starts with the same check.)
+4. Run `windows/open_gate_apply.cmd` (or the window). It asks for the firmware version and for a typed YES.
+5. It runs the read-only check and five steps in **one USB connection**: leave the cable in. **Do not switch the camera off and do not pull the battery** until the script says it is finished: either one removes what was applied.
+6. Then unplug USB and set Movie. (With `--movie-check`, or the window's *Movie check after apply* box, the script asks for one more session, which only reads: **unplug USB, set Movie, look at the screen, and plug in again**; it then runs the read-only dump by itself and prints the rear panel's type.)
 7. When it says so, unplug. The live view should be the whole picture at 3:2.
 8. Record 20 to 30 seconds and stop. **Do not play it back on the camera** (see above): check it on a computer. Then try De-Squeeze Display at each setting.
 9. 30p (NTSC) or 25p (PAL), new: set the frame rate in the menu, no new apply, and record 20 to 30 seconds. Please say whether the picture is the whole sensor as at 24p, and send the clip's MediaInfo.

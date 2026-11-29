@@ -1,0 +1,180 @@
+{
+ "format": 1,
+ "kit": "FX3",
+ "title": "FX3 open gate",
+ "subtitle": "Firmware 7.02 · memory only: a cold boot (battery out for 10 seconds) returns the camera to stock",
+ "apply": "windows/tools/camera_tests/CT6_memory_read_check/fx3_apply.py",
+ "sessions": "windows/camera_private",
+ "python": {
+  "windows": "windows/.venv/Scripts/python.exe",
+  "macos": "macos/.venv/bin/python"
+ },
+ "systems": [
+  "windows",
+  "macos"
+ ],
+ "actions": [
+  {
+   "name": "Open gate apply",
+   "args": [
+    "apply"
+   ],
+   "text": "apply the default state: 3840x2560 open gate in XAVC HS 4K, XAVC S 4K and XAVC S-I 4K at 24p and at 30p (NTSC) / 25p (PAL), and the rear screen at 3:2 with De-Squeeze Display set for it (five steps after the read-only check, all in ONE USB session). Open gate at 24p and the screen ran on FX3s, 25p on a tester's FX3; 30p and the S-I step are new."
+  },
+  {
+   "name": "Open gate apply only 24p",
+   "args": [
+    "apply",
+    "--only-24p"
+   ],
+   "text": "apply the default state with the earlier sensor step: open gate at 24p only (NTSC only; the sensor step that ran on FX3s)."
+  },
+  {
+   "name": "Open gate apply no screen",
+   "args": [
+    "apply",
+    "--no-screen"
+   ],
+   "text": "apply the default state without the screen step (open gate in XAVC HS 4K, XAVC S 4K and XAVC S-I 4K)."
+  },
+  {
+   "name": "Open gate apply no si",
+   "args": [
+    "apply",
+    "--no-si"
+   ],
+   "text": "apply the default state without the XAVC S-I 4K step (XAVC HS 4K and XAVC S 4K only, as the first kit)."
+  },
+  {
+   "name": "Open gate apply no meta",
+   "args": [
+    "apply",
+    "--no-meta"
+   ],
+   "text": "apply the default state with the first kit's encoder step: the files' MP4 headers keep saying 3840x2160."
+  },
+  {
+   "name": "Open gate putback",
+   "args": [
+    "putback"
+   ],
+   "text": "put all five steps back to stock."
+  },
+  {
+   "name": "Screen putback",
+   "args": [
+    "screen-putback"
+   ],
+   "text": "put back only the screen step."
+  },
+  {
+   "name": "Playback fix apply",
+   "args": [
+    "playback"
+   ],
+   "text": "OPTIONAL, NOT RUN ON ANY CAMERA: in-camera playback of 3840x2560 clips with the A7 IV's decode channel (changes 4 instructions and 1 table word of av-cam.bin; refuses unless the caches can be made to fetch them)."
+  },
+  {
+   "name": "Playback fix putback",
+   "args": [
+    "playback-putback"
+   ],
+   "text": "put back only the playback step."
+  },
+  {
+   "name": "Open gate test real rows",
+   "args": [
+    "realrows"
+   ],
+   "text": "TEST (NOT RUN ON A CAMERA YET): the new sensor step alone with the proven 3840x2560 output, encoder, screen and S-I steps."
+  },
+  {
+   "name": "Open gate test real rows putback",
+   "args": [
+    "realrows-putback"
+   ],
+   "text": "put the real-rows test back to stock."
+  },
+  {
+   "name": "Open gate apply 4224x2816",
+   "args": [
+    "apply4224"
+   ],
+   "text": "apply the 4224x2816 state (NOT RUN ON A CAMERA YET): the central 4224x2816 of the sensor pixel for pixel in XAVC HS 4K and XAVC S 4K at 24p and at 30p (NTSC) / 25p (PAL), and the screen step. No XAVC S-I in this state."
+  },
+  {
+   "name": "Open gate apply 4224x2816 300mbps",
+   "args": [
+    "apply4224",
+    "--rate300"
+   ],
+   "text": "apply the 4224x2816 state with the 100M record settings at 300 Mbps (NOT RUN ON A CAMERA YET). Put back with open_gate_putback_4224x2816_300mbps."
+  },
+  {
+   "name": "Open gate apply 4224x2816 no meta",
+   "args": [
+    "apply4224",
+    "--no-meta"
+   ],
+   "text": "apply the 4224x2816 state without the MP4 header size (headers stay 3840x2160; NOT RUN ON A CAMERA YET). Put back with open_gate_putback_4224x2816."
+  },
+  {
+   "name": "Open gate putback 4224x2816",
+   "args": [
+    "putback4224"
+   ],
+   "text": "put the 4224x2816 state back to stock. After the 300 Mbps apply use open_gate_putback_4224x2816_300mbps."
+  },
+  {
+   "name": "Open gate putback 4224x2816 300mbps",
+   "args": [
+    "putback4224",
+    "--rate300"
+   ],
+   "text": "put the 4224x2816 state applied at 300 Mbps back to stock."
+  }
+ ],
+ "choices": [],
+ "boxes": [
+  {
+   "name": "Replug between steps",
+   "args": [
+    "--replug"
+   ],
+   "default": false,
+   "text": "The old way: each step in its own USB connection, with an unplug and replug of the cable in between (the newest saved read-only check must say READY first). Off: the read-only check and every step in ONE connection."
+  },
+  {
+   "name": "Movie check after apply",
+   "args": [
+    "--movie-check"
+   ],
+   "default": false,
+   "text": "After an apply: one more read-only session in Movie (unplug, set Movie, plug in again). On the A7S III it corrected a glitchy live view; a short recording does the same. Nothing is written in it."
+  }
+ ],
+ "extra": [
+  "--no-screen",
+  "--no-si",
+  "--no-meta"
+ ],
+ "modes": [
+  {
+   "name": "Self-test",
+   "args": [
+    "--selftest"
+   ]
+  },
+  {
+   "name": "Dry run",
+   "args": [
+    "--dry-run"
+   ]
+  }
+ ],
+ "before": [
+  "Cold boot the camera (battery out for 10 seconds), then switch it on in a still mode (MODE: P, A, S or M).",
+  "USB Connection Mode: Mass Storage. Keep the camera switched on from the first step to the last.",
+  "Afterwards unplug the cable and set Movie. Do not play clips back on the camera while it is applied."
+ ]
+}

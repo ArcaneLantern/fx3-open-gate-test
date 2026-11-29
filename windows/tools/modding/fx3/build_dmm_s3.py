@@ -1,6 +1,7 @@
 """A7S III 5.01: the output-plane memory design for a 4224 x 2816 picture (2026-11-28).
 
   C:\\Python313\\python.exe -B build\\build_dmm_s3.py                     (A7S III 5.01: dmm7slot_s3_v1)
+  C:\\Python313\\python.exe -B build\\build_dmm_s3.py --build zve1_202    (ZV-E1 2.02: dmm7slot_zv_v1; layouts 0x29 / 0x2b as the A7S III)
   C:\\Python313\\python.exe -B build\\build_dmm_s3.py --build fx3_702     (FX3 7.02: dmm7slot_fx3_v1; its layouts are 0x28 HD / 0x2a 4K,
                                                                       the same shapes and sizes; the FX3 also fills a plane at 1.25
                                                                       bytes per pixel: its 3840 x 2560 state records in the stock planes)
@@ -41,7 +42,11 @@ import parse_dmmcfg as P  # noqa: E402
 BUILDS = {"a7s3_501": {"name": "dmm7slot_s3_v1", "hd": 0x29, "uhd": 0x2B, "reader": 0xAD1024, "camera": "ILCE-7SM3 (A7S III), firmware 5.01", "short": "A7S III",
                        "evidence": "evidence/a7s3/dmm7slot_s3_emu.json", "ev": "F979"},
           "fx3_702": {"name": "dmm7slot_fx3_v1", "hd": 0x28, "uhd": 0x2A, "reader": 0xAB8B70, "camera": "ILME-FX3 (FX3), firmware 7.02", "short": "FX3",
-                      "evidence": "evidence/fx3/dmm7slot_fx3_emu.json", "ev": "two FX3s, 2026-11-24"}}
+                      "evidence": "evidence/fx3/dmm7slot_fx3_emu.json", "ev": "two FX3s, 2026-11-24"},
+          # ZV-E1 2.02 (2026-11-28): the A7S III's group numbers (0x29 HD / 0x2b 4K, key 0x3f1, parent 0x39) on the A7C II's platform; the first reader
+          # is 0xbfe062 (emu_dmm_server.py zve1_202). The raw write buffer step dmmwb_zv_v1 (L13) changes another record (key 0x57f, group 0x89).
+          "zve1_202": {"name": "dmm7slot_zv_v1", "hd": 0x29, "uhd": 0x2B, "reader": 0xBFE062, "camera": "ZV-E1, firmware 2.02", "short": "ZV-E1",
+                       "evidence": "evidence/zve1/dmm7slot_zv_emu.json", "ev": "one ZV-E1, 2026-11-24"}}
 BUILD = sys.argv[sys.argv.index("--build") + 1] if "--build" in sys.argv else "a7s3_501"
 _B = BUILDS[BUILD]
 NAME = _B["name"]

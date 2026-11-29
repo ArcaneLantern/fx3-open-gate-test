@@ -94,10 +94,10 @@ GOES_WITH = "dmmwb4688_v1 + ogsq_v3 (the baseline) and og57cp_v1 (output size, f
 def table(av):
     rows = []
     for k in range(NDESC):
-        o = DESC + k * 0x90
+        o = DESC + k * build_ogfile.DSIZE             # 2026-11-28 (ZV-E1): 0x88-byte descriptors there, the fields from +0x5c on 8 lower (build_ogfile.df)
         f = struct.unpack_from("<7I", av, o)
         rows.append({"k": k, "o": o, "codec": f[0], "infr": f[1], "codfr": f[2], "f0c": f[3], "cls": f[4], "chroma": f[5], "bitl": f[6],
-                     "key": struct.unpack_from("<I", av, o + 0x28)[0], "wh": struct.unpack_from("<HH", av, o + 0x7E), "core": av[o + 0x78],
+                     "key": struct.unpack_from("<I", av, o + 0x28)[0], "wh": struct.unpack_from("<HH", av, o + build_ogfile.df(0x7E)), "core": av[o + build_ogfile.df(0x78)],
                      "w38": struct.unpack_from("<II", av, o + 0x38)})
     return rows
 
@@ -307,12 +307,12 @@ def build(lm, av, keep_level, rate300=False, m1=False, m1all=False):
             what = f"descriptor #{r['k']} ({f['title']}, {fmt}, {RATES[r['codfr']]}, quality class {r['cls']}, key {r['key']})"
             d.add("av-cam.bin", av, "A1-desc", o + 0x38, struct.pack("<II", 2, 6), what + ": +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
                   struct.pack("<II", 0, 1))
-            old = av[o + 0x78:o + 0x82]
+            old = av[o + build_ogfile.df(0x78):o + build_ogfile.df(0x82)]
             assert old[0] == 0 and struct.unpack_from("<HH", old, 6) == (W0, H0)
-            d.add("av-cam.bin", av, "A1-desc", o + 0x78, b"\x02" + old[1:6] + struct.pack("<HH", W1, H1),
+            d.add("av-cam.bin", av, "A1-desc", o + build_ogfile.df(0x78), b"\x02" + old[1:6] + struct.pack("<HH", W1, H1),
                   what + f": UseCore +0x78: 0 -> 2; raster +0x7e: {W0}x{H0} -> {W1}x{H1} (the five bytes between are written as they are)", old)
             picked.append({"descriptor": r["k"], "family": fam, "format": fmt, "rate": RATES[r["codfr"]], "coding_rate_code": r["codfr"], "input_rate": r["infr"],
-                           "quality_class": r["cls"], "f0c": r["f0c"], "profile_key": r["key"], "pred_mode": av[o + 0x85]})
+                           "quality_class": r["cls"], "f0c": r["f0c"], "profile_key": r["key"], "pred_mode": av[o + build_ogfile.df(0x85)]})
             if r["key"] in done:
                 continue
             done.add(r["key"])
@@ -353,6 +353,7 @@ def build(lm, av, keep_level, rate300=False, m1=False, m1all=False):
                            "Sony's 7680-wide profiles of the same bit-rate range carry it)")
     # ---- av-cam: --m1, I and P pictures only for the 100M 4:2:2 10-bit setting of XAVC HS 4K at 23.98p
     m1_ref = None
+    assert not ((m1 or m1all) and build_ogfile.DTAIL), "--m1 / --m1all are not written for the ZV-E1's descriptor shape"
     if m1:
         assert rate300, "--m1 goes on top of the 300 Mbps design"
         m1_ref = m1_reference(av, rows, prof_off)
