@@ -7,11 +7,13 @@
  "sessions": "windows/camera_private",
  "python": {
   "windows": "windows/.venv/Scripts/python.exe",
-  "macos": "macos/.venv/bin/python"
+  "macos": "macos/.venv/bin/python",
+  "linux": "linux/.venv/bin/python"
  },
  "systems": [
   "windows",
-  "macos"
+  "macos",
+  "linux"
  ],
  "actions": [
   {

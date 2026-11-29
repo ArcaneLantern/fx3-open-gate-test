@@ -61,7 +61,7 @@ Nothing in this kit writes to the camera's firmware or to its settings.
 
 - **One connection for the whole run.** Every write launcher now sends all its steps in **one** USB connection: plug in once and leave the cable in until the script says it is finished. The script starts with this kit's read-only check (the same program `check_readonly` runs) in that connection and writes nothing unless it says VERDICT READY, so a separate `check_readonly` run first is no longer needed. Each step is still the same pinned program, checked the same way, and the run stops at the first step that does not end in DONE or NOTHING TO DO. This way of running has worked on an A7 IV and an FX2; **it has not run on an FX3 yet**. If a run stops at its second step saying the camera may not take a second program in one session, cold boot and run it again with `--replug` added (the old way: one connection per step, with an unplug and replug between, after a saved READY check).
 - **The closing read-only session is now optional**: add `--movie-check` (or tick the box in the window or the app) to have it after an apply. Without it the script says what to do instead.
-- **The desktop window**: `windows/open_gate_window.cmd`, `macos/open_gate_window.command` open a window with every write launcher as a button, the boxes *Replug between steps* and *Movie check after apply*, the extra options, Self-test and Dry run. It runs the same script as the launchers and asks its questions in dialogs; on macOS it asks for your password once per run. It needs a Python with Tk (python.org's installer has it). Not run with a camera yet; more in `desktop/README.md`.
+- **The desktop window**: `windows/open_gate_window.cmd`, `macos/open_gate_window.command` and `linux/open_gate_window.sh` open a window with every write launcher as a button, the boxes *Replug between steps* and *Movie check after apply*, the extra options, Self-test and Dry run. It runs the same script as the launchers and asks its questions in dialogs; on macOS and Linux it asks for your password once per run. It needs a Python with Tk (python.org's installer has it). Not run with a camera yet; more in `desktop/README.md`.
 - **Android app 0.8**: the same one connection; a *Replug between steps* box and a *Movie check after apply* box.
 
 ## Before you start
@@ -88,6 +88,16 @@ The macOS kit is the A7 IV kit's macOS port, carried over unchanged apart from t
 Each live run asks for your Mac password: macOS keeps its own driver on the camera's USB connection, and only an administrator can hand the camera over to the script. The script unmounts the camera's memory card first; it does not erase anything on it. The results go to the same `windows/camera_private` folder.
 
 If macOS refuses to open a .command file ("unidentified developer" or "could not verify"), open System Settings > Privacy & Security, scroll down and click "Open Anyway". Or open Terminal, type `bash` and a space, drag the .command file into the window, and press Return.
+
+## Linux, once
+
+The Linux kit is the A1 kit's Linux port, carried over unchanged apart from the launcher names. It runs the same scripts as Windows (`windows/tools`). It ran on an FX3 on 2026-11-29 (`apply`, `apply4224`, `playback`, `check`, `dump`, on Arch Linux).
+
+1. Python 3.9 or later and the distribution's libusb (Debian/Ubuntu: `libusb-1.0-0`, Fedora: `libusb1`, Arch: `libusb`). On NixOS the launchers enter `linux/shell.nix` by themselves.
+2. Run `linux/setup.sh`. It sets up Python and the two packages the scripts use. No driver is needed.
+3. Each Windows launcher has a Linux twin with the same name: `linux/check_readonly.sh`, `dump_info.sh`, `open_gate_apply.sh`, `open_gate_apply_4224x2816.sh`, `open_gate_apply_only_24p.sh`, `open_gate_putback.sh`, `playback_fix_apply.sh` and the rest. Everything below that says `.cmd` works the same with the `.sh` file.
+
+Each live run asks for your password: Linux keeps its usb-storage driver on the camera's memory card, and only root can unmount the card and hand the camera over to the script. The script unmounts the card first; it does not erase anything on it. The results go to the same `windows/camera_private` folder and are given back to your user afterwards.
 
 ## Android (not run on a phone or camera yet)
 
