@@ -327,7 +327,7 @@ def decode_pages(pages):
 
 def known_answer(session, camera):
     want = (S3 / "DeviceInfo.xml").read_bytes()
-    there, data = R.read(camera, R.KNOWN_PATH)
+    there, data = R.read_known(session, camera, R.KNOWN_PATH)
     if not there or data != want:
         raise c.StopTest("DeviceInfo.xml is not the file of the 7.02 update (%s); nothing else is sent"
                          % ("the camera returned no file" if not there else "%d bytes, SHA-256 %s" % (len(data), c.sha256(data)[:16])))
@@ -445,6 +445,17 @@ def selftest(lib):
     check(set(EARLIER_LIBS) <= set(R.KNOWN_LIBS) and all(sha in R.KNOWN_LIBS for _, sha in PINS.values()) and not set(EARLIER_LIBS) & {sha for _, sha in PINS.values()},
           "every library of this kit, current (%d) and earlier (%d), is one a run may delete" % (len(PINS), len(EARLIER_LIBS)))
     check(len(R.refusals(lib)) == 15, "the guard refuses the 15 listed packets (changed library, other paths, backup, flash and debug writes ...)")
+    s, sim, stopped = R.simulate(lib, R.body_run, fault="nomount")
+    names = R.sent(s)
+    check(not stopped and not sim.unexpected and names.count("JIRITSU_MOUNT") == 2 and sim.mount_log == ["0000", "0001"] and not sim.mounted
+          and names.index("JIRITSU_MOUNT") < names.index(W) and names[-1] == "JIRITSU_MOUNT",
+          "unit without /tmp/jiritsu: mounted once after 0x10000004, run completes, unmounted last")
+    s, sim, stopped = R.simulate(lib, R.body_run, fault="mountfail")
+    check(bool(stopped) and "JIRITSU_MOUNT" in stopped and sim.mount_log == ["0000"] and W not in R.sent(s)
+          and R.sent(s) == ["SET_FILE_PATH", "GET_FILE2", "JIRITSU_MOUNT"],
+          "unit without /tmp/jiritsu where mount fails: stops with mount status, nothing written, no unmount sent")
+    check(R.sent(R.simulate(lib, R.body_run)[0]).count("JIRITSU_MOUNT") == 0,
+          "unit with /tmp/jiritsu: no JIRITSU_MOUNT is sent")
     return done
 
 
