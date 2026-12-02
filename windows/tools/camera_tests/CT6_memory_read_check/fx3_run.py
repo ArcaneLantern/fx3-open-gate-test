@@ -93,8 +93,8 @@ WRITE_STEPS = {
     # (avdec8k_fx3_v1: four code words and one table word of av-cam.bin, readcheck.c levels 29 / 30). The code words are kernel text: the
     # library refuses unless the processors' instruction caches can be made to fetch them afresh, and orders the writes so no state between
     # them is worse than stock. Independent of the open-gate steps; fx3_apply.py playback / playback-putback.
-    "P29": ("libJit_fx3_P29.so", "12be489709ebcc7d0be68a08524b64da5d32240e49e880ea320f05ffbd6b601e", "apply the 3:2 playback fix avdec32_fx3_v1 (P29 8K decode channel + 10-bit 5/4 EBC YC output in 4K 0x369/0x488 pools: 11 code words across 6 pages + 1 table word of av-cam.bin)"),
-    "P30": ("libJit_fx3_P30.so", "a13c0a4832caa0d0cd641c703974e82f01f36c8544753f5873b60fff46e6eb6a", "put back the 3:2 playback fix avdec32_fx3_v1"),
+    "P29": ("libJit_fx3_P29.so", "5108f27a8b7eb51ccfec2790336baae51f17d39cbce308c486367aee62e723f8", "apply the 3:2 playback fix avdec32_fx3_v2 (8K decode channel + 10-bit 5/4 EBC YC output in 4K 0x369/0x488 pools + native 3:2 get_aspect_ratio for 3840x2560: 14 code words across 7 pages + 1 table word of av-cam.bin)"),
+    "P30": ("libJit_fx3_P30.so", "fd6c25e0d7f7922c1e9d675c98302b55999630441886a3f2cb4cb7d921657767", "put back the 3:2 playback fix avdec32_fx3_v2"),
     # XAVC S-I 4K (2026-11-25; NOT RUN ON ANY CAMERA): the same level 19/20 code with ogfilesi2560_fx3_v1, the A7 IV's ogfilesi2560_v1 at the FX3's
     # tables (build/build_ogfile_si.py --build fx3_702, emulated on the FX3's own code by build/emu_ogfilesi_fx3.py). One more step of apply and
     # putback, so one run gives XAVC HS 4K, XAVC S 4K and XAVC S-I 4K at 3840x2560; its sites are none of L19's (--no-si leaves it out).
@@ -149,6 +149,8 @@ EARLIER_LIBS = {
     "5cc2d1a692dbd3136c51ec88c345ea23c4204e83d7503721d9407ac9c636f63e": "the 2026-11-25 kit's I20 (put back of ogfilesi2560_fx3_v1)",
     "c0ccb8c8fd80007cbc308720a78deec19fc132067ae5d04c78a555b27f63cc74": "2026-11-25 P29 (single-page avdec8k_fx3_v1)",
     "671de524a2848830c89764420b69f4417a92cc249b5f5a6726f9fbaac9080079": "2026-11-25 P30 (single-page avdec8k_fx3_v1 put back)",
+    "12be489709ebcc7d0be68a08524b64da5d32240e49e880ea320f05ffbd6b601e": "2026-11-29 P29 (6-page avdec32_fx3_v1)",
+    "a13c0a4832caa0d0cd641c703974e82f01f36c8544753f5873b60fff46e6eb6a": "2026-11-29 P30 (6-page avdec32_fx3_v1 put back)",
 }
 EXTRA_LIBS = {}                                   # --remove-library: one more file, named by its SHA-256 on the command line
 

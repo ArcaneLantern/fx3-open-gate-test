@@ -74,7 +74,7 @@
    "args": [
     "playback"
    ],
-   "text": "OPTIONAL: in-camera 3:2 playback fix (avdec32_fx3_v1: 8K decode channel + 10-bit 5/4 EBC YC output in 4K pools; changes 11 code words and 1 table word of av-cam.bin; refuses unless the caches can be made to fetch them)."
+   "text": "OPTIONAL: in-camera 3:2 playback fix (avdec32_fx3_v2: 8K decode channel + 10-bit 5/4 EBC YC output in 4K pools + native 3:2 aspect ratio for 3840x2560; changes 14 code words across 7 pages and 1 table word of av-cam.bin; refuses unless the caches can be made to fetch them)."
   },
   {
    "name": "Playback fix putback",
