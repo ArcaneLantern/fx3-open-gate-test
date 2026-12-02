@@ -1,5 +1,5 @@
 @echo off
-rem FX3 (firmware 7.02): apply the default state with the first kit's encoder step: the files' MP4 headers keep saying 3840x2160.
+rem FX3 (7.02) / FX3A (2.02): apply the default state with the first kit's encoder step: the files' MP4 headers keep saying 3840x2160.
 rem WRITES into the camera's memory (not firmware, not settings). A cold boot (battery out for 10 seconds) returns it to stock; on the A7S III the power switch did too.
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (

@@ -352,3 +352,17 @@ The A7S III kit's new state (its PORT_NOTES has the reasoning) at the FX3's addr
 - Libraries: 71 cases on a model camera, NTSC and PAL (apply, apply again, put back, guards, lost writes, records of mixed systems, each library on a camera holding the 3840 × 2560 state and the other way round: nothing written). The seventeen earlier libraries rebuild to their pins.
 
 **Not known before a camera says.** The A7S III list, and on the FX3: the XAVC S-I step is not part of this state (its encoder request stays 3840 × 2160 while the pipeline gives 4224 × 2816); in-camera playback is not expected to work (the playback step was made for 3840 × 2560 and has not run either).
+
+## FX3A (ILME-FX3A) firmware 2.02 (verified against firmware 2026-12-02; not yet run on a physical FX3A with this kit)
+
+Compared `FX3A Firmware 2.02/BODYDATA.DAT` (model `0x91030081`, version `2.02`, crypter `CXD90057_k8`) against `FX3 7.02`:
+
+- **Same codebase, built ~33 minutes later on `Thu Dec 25, 2025`.** Across all partitions, 843 of 866 extracted files are byte-for-byte identical.
+  - `av-cam.bin`, `DmmCfg.bin`, `libsencore.so`, `libJiritsu.so`, `DeviceInfo.xml`, and `im.elf` are **100% byte-for-byte identical**.
+  - `libmpr.so` differs by **45 bytes** only: three model-specific 32-bit C2PA certificate IDs in `InfraC2PA::UnlockCertificateFileAndStore` (`0x95c60`) and `InfraC2PA::DeleteCertificateInfo` (`0x96178`), plus the build timestamp at `0x2e17cf`. All encoder, MP4 header, and playback sites are unchanged.
+  - `cpapp-b.bin` is **99.9534% identical** (7,443 differing bytes): the touch-panel IRQ change `CAP_TP_INT` (`0x125`) → `CAP_TP_INT_3V` (`0x134`), the resulting `+3` byte shift in the `0xe25b5b..0xe278f7` string pool and its pointer/instruction references, build string `39180_21.2025122503` → `39181_05.2025122504`, and two build timestamps (`0x4a8f10` inside id-page `0x4a8000`, and `0xe12a10`).
+- **All 19 designs verified with 0 mismatches.** Every site and guard in `windows/tools/modding/designs/*.json` (3840 × 2560, XAVC S-I, 4224 × 2816, `lcd32dsq_fx3_v1`, `avdec32_fx3_v1`) matches FX3A 2.02 byte-for-byte, so all existing `helper_fx3/libJit_fx3_*.so` binaries apply unchanged.
+- **Rear LCD (`1024 × 768` vs `800 × 600`).** The shared display timing table (`0xd7231c`) already holds both FX3's `800 × 600` (1.44M dots) and FX3A's `1024 × 768` (2,359,296 dots ≈ 2.36M dots) — both **4:3** panels. Because `lcd32dsq_fx3_v1` computes height from width dynamically and updates the 640 × 480-normalized focus-frame tables, `S16` works on FX3A without modification.
+- **Exact FX3A 2.02 7-hash fingerprint** recognised strictly by `fx3_run.check_result()` (all 5 other hashes match FX3 7.02; all sites/guards must still pass):
+  - `/libmpr.so`: `db4e1734f0f40f73c7b1c1ac01fe9bf9a5b09f7cba827a57bfd4d6deee6a36c7`
+  - `cpapp-b.bin` `0x4a8000`: `4dc7e8f75d14a6d6dba9b6b2da1d6cff37e3ed27bbb790558b62f9d5d0ce2c7a`

@@ -1,8 +1,8 @@
 {
  "format": 1,
- "kit": "FX3",
- "title": "FX3 open gate",
- "subtitle": "Firmware 7.02 · memory only: a cold boot (battery out for 10 seconds) returns the camera to stock",
+ "kit": "FX3 / FX3A",
+ "title": "FX3 / FX3A open gate",
+ "subtitle": "FX3 7.02 & FX3A 2.02 · memory only: a cold boot (battery out for 10 seconds) returns the camera to stock",
  "apply": "windows/tools/camera_tests/CT6_memory_read_check/fx3_apply.py",
  "sessions": "windows/camera_private",
  "python": {
@@ -74,7 +74,7 @@
    "args": [
     "playback"
    ],
-   "text": "OPTIONAL, NOT RUN ON ANY CAMERA: in-camera playback of 3840x2560 clips with the A7 IV's decode channel (changes 4 instructions and 1 table word of av-cam.bin; refuses unless the caches can be made to fetch them)."
+   "text": "OPTIONAL: in-camera 3:2 playback fix (avdec32_fx3_v1: 8K decode channel + 10-bit 5/4 EBC YC output in 4K pools; changes 11 code words and 1 table word of av-cam.bin; refuses unless the caches can be made to fetch them)."
   },
   {
    "name": "Playback fix putback",
@@ -175,8 +175,8 @@
   }
  ],
  "before": [
-  "Cold boot the camera (battery out for 10 seconds), then switch it on in a still mode (MODE: P, A, S or M).",
-  "USB Connection Mode: Mass Storage. Keep the camera switched on from the first step to the last.",
-  "Afterwards unplug the cable and set Movie. Do not play clips back on the camera while it is applied."
+  "Firmware 7.02 (FX3) or 2.02 (FX3A). Cold boot the camera (battery out for 10 seconds), then switch it on in a still mode (MODE: P, A, S or M).",
+  "USB Connection Mode: Mass Storage. Keep the camera switched on from the first step to the last. On FX3A 2.02, if service mode does not open after a cold boot, switch to Movie and back to Still once before plugging USB-C.",
+  "Afterwards unplug the cable and set Movie. Do not play clips back on the camera while open gate is applied unless the playback fix is also applied."
  ]
 }

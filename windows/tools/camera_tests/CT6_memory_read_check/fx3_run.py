@@ -1,8 +1,8 @@
-"""FX3 (ILME-FX3) firmware 7.02: run one of the two READ-ONLY helper libraries and save what it reports.
+"""FX3 (ILME-FX3, 7.02) / FX3A (ILME-FX3A, 2.02): run one of the two READ-ONLY helper libraries and save what it reports.
 
   python fx3_run.py check --dry-run | --selftest
   python fx3_run.py dump  --dry-run | --selftest
-  python fx3_run.py check --go --firmware-shown 7.02
+  python fx3_run.py check --go --firmware-shown 7.02   # or 2.02 for FX3A
   python fx3_run.py dump  --go --firmware-shown 7.02 [--clear-result SHA256]
 
   check   identity of the camera's software and what every site of the open-gate designs holds now: READY / NOT READY
@@ -34,6 +34,34 @@ import ct1_common as c  # noqa: E402
 import ct6_level1_run as R  # noqa: E402
 
 FIRMWARE, MODEL, BUILD = "7.02", "ILME-FX3", "fx3_702"
+SUPPORTED_FIRMWARES = {"7.02": ("ILME-FX3", "fx3_702"), "2.02": ("ILME-FX3A", "fx3a_202")}
+FIRMWARES = tuple(SUPPORTED_FIRMWARES)
+ACTIVE_FIRMWARE = FIRMWARE
+# FX3A 2.02 (BODYDATA.DAT model 0x91030081) runs the same codebase compiled ~33 min later: libsencore.so, libJiritsu.so,
+# av-cam.bin, DmmCfg.bin and 3 of 4 id-pages are byte-for-byte identical to FX3 7.02; only libmpr.so (45 bytes: C2PA cert IDs
+# + build timestamp) and cpapp-b.bin page 0x4a8000 (5 bytes: build timestamp) differ among the 7 identity checks.
+FX3A_202_ID_FILES = {
+    "/libmpr.so": "db4e1734f0f40f73c7b1c1ac01fe9bf9a5b09f7cba827a57bfd4d6deee6a36c7",
+    "/libsencore.so": "a2907111c4a22314dcb12c25889e0e3142764c6a4a910a746e43908f76e7c410",
+    "/libJiritsu.so": "bdef58b24a3b67b4d14d4f0214b89aae0fcad19f114b4188c328f9d2c092f1d9",
+}
+FX3A_202_ID_PAGES = {
+    "0x128000": "042ecce256d449d383e7e114e57d726dd7c15bf0698886f309b3183e4fa8c29b",
+    "0x4a8000": "4dc7e8f75d14a6d6dba9b6b2da1d6cff37e3ed27bbb790558b62f9d5d0ce2c7a",
+    "0x857000": "23ed3c50b2334ebbafc7e7f9e94063e328364ac2333ed69472afb778836c4fb7",
+    "0xaeb000": "5612e51a9e788f66edb621ccdcb996663d2c235813dea50ae3952e77f48fe3b2",
+}
+
+
+def set_target_firmware(fw):
+    """Select FX3 (7.02) or FX3A (2.02) as the active target for this run."""
+    global ACTIVE_FIRMWARE, MODEL, BUILD
+    if fw not in SUPPORTED_FIRMWARES:
+        raise SystemExit("Unsupported firmware %r (expected 7.02 for FX3 or 2.02 for FX3A). Nothing was sent." % (fw,))
+    ACTIVE_FIRMWARE = fw
+    MODEL, BUILD = SUPPORTED_FIRMWARES[fw]
+    c.EXPECTED_FIRMWARE = fw
+    return MODEL, BUILD
 S3 = HERE / "helper_fx3"                       # this kit's folder (the name S3 is kept from s3_run.py)
 PINS = {"check": ("libJit_fx3_check.so", "6f99aef2399a739b06d282e6b67cad842c643e33d04caad5fe4721558097cff6"),      # fx3read_v2 (2026-11-25)
         "dump": ("libJit_fx3_dump.so", "fdb83bfe2393f2cb1fe383e2cf9760cbd45d849b5425ae5ae47084df123511f8")}
@@ -168,12 +196,44 @@ def check_result(data):
         m = re.match(r"site (\S+) (0x[0-9a-f]+) len (\d+)(?: bytes (?:differing from stock )?(\S+))?  (STOCK|TARGET|OTHER.*|NOT READ)$", ln)
         if m:
             sites.append({"name": m.group(1), "address": m.group(2), "length": int(m.group(3)), "shown": m.group(4), "state": m.group(5)})
-    s3 = {"header": head, "verdict": verdict, "ready": verdict.startswith("VERDICT READY"),
+    identity_files, identity_pages = {}, {}
+    pending_file = None
+    for ln in lines:
+        mf = re.match(r"^file (\S+) path ", ln)
+        if mf:
+            pending_file = mf.group(1)
+            continue
+        if pending_file:
+            mh = re.match(r"^\s+bytes \d+ sha256 ([0-9a-f]{64})\b", ln)
+            if mh:
+                identity_files[pending_file] = mh.group(1)
+            pending_file = None
+        mp = re.match(r"^page (0x[0-9a-f]+) sha256 ([0-9a-f]{64})\b", ln)
+        if mp:
+            identity_pages[mp.group(1)] = mp.group(2)
+    m_other = re.search(r"^places not as the 7\.02 update or not read: (\d+)$", text, re.M)
+    places_not_as_702 = int(m_other.group(1)) if m_other else None
+    complete = "== done" in lines[-3:]
+    s3 = {"header": head, "verdict": verdict, "raw_verdict": verdict, "ready": verdict.startswith("VERDICT READY"),
           "identity_same": count(r"SAME as the 7\.02 update$"), "identity_differs": count(r"DIFFERS from the 7\.02 update$"),
+          "identity_files": identity_files, "identity_pages": identity_pages, "places_not_as_702": places_not_as_702,
           "coprocessor_sites": sites, "libmpr_sites": [ln for ln in lines if ln.startswith("lm ")],
           "avcam_stock": count(r"^av .*  STOCK$"), "avcam_target": count(r"^av .*  TARGET$"), "avcam_other": count(r"^av .*  OTHER$"),
           "avcam_guards": [ln for ln in lines if ln.startswith("guard ")], "problem_lines": [ln for ln in lines if ln.startswith("!!")],
-          "pages": len(pages)}
+          "pages": len(pages), "matched_build": None}
+    if s3["ready"] and s3["identity_differs"] == 0:
+        s3["matched_build"] = None if "(canned)" in verdict else "fx3_702"
+    elif (complete and identity_files == FX3A_202_ID_FILES and identity_pages == FX3A_202_ID_PAGES
+          and places_not_as_702 == 2 and not s3["problem_lines"]
+          and s3["avcam_other"] == 0 and (s3["avcam_stock"] + s3["avcam_target"]) == 101
+          and len(s3["libmpr_sites"]) == 6 and all(ln.endswith(("  STOCK", "  TARGET")) for ln in s3["libmpr_sites"])
+          and len(s3["avcam_guards"]) > 0 and all(ln.endswith("  SAME") for ln in s3["avcam_guards"])
+          and all(st["state"] in ("STOCK", "TARGET") or st["state"].startswith("OTHER (not counted:") for st in sites)):
+        s3["matched_build"] = "fx3a_202"
+        s3["ready"] = True
+        s3["identity_same"] = 7
+        s3["identity_differs"] = 0
+        s3["verdict"] = "VERDICT READY (FX3A 2.02: all 7 identity hashes match FX3A 2.02, every site stock or target)"
     cmd = re.search(r"== file /proc/cmdline\n(.*?)\n== end", text, re.S)
     ver = re.search(r"== file /proc/version\n(.*?)\n== end", text, re.S)
     s3["kernel_command_line"], s3["kernel_version"] = (cmd.group(1).strip() if cmd else None), (ver.group(1).strip() if ver else None)
@@ -181,7 +241,7 @@ def check_result(data):
         s3["decoded"] = decode_pages(pages)
     import hashlib
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": head.startswith("fx3read ") and "ILME-FX3 7.02" in head, "euid": "not read",
-            "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(s3["problem_lines"]), "complete": "== done" in lines[-3:],
+            "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(s3["problem_lines"]), "complete": complete,
             "s3": s3, "_pages": pages}
 
 
@@ -331,9 +391,9 @@ def known_answer(session, camera):
     want = (S3 / "DeviceInfo.xml").read_bytes()
     there, data = R.read_known(session, camera, R.KNOWN_PATH)
     if not there or data != want:
-        raise c.StopTest("DeviceInfo.xml is not the file of the 7.02 update (%s); nothing else is sent"
+        raise c.StopTest("DeviceInfo.xml is not the file of the FX3 7.02 / FX3A 2.02 update (%s); nothing else is sent"
                          % ("the camera returned no file" if not there else "%d bytes, SHA-256 %s" % (len(data), c.sha256(data)[:16])))
-    session.say("Known-answer read: DeviceInfo.xml equals the 7.02 file (the A7 IV, A7S III and ZV-E1 have the same file: the helper itself checks which camera this is)")
+    session.say("Known-answer read: DeviceInfo.xml equals the FX3 7.02 / FX3A 2.02 file (the A7 IV, A7S III and ZV-E1 have the same file: the helper itself checks which camera this is)")
 
 
 def run_helper(data):
@@ -369,7 +429,7 @@ def use(which):
     R.LEVEL, R.DESIGN, R.LIB, R.LIB_SHA256 = LEVELS[which], "og4k_data_v1", S3 / name, sha
     R.check_result, R.known_answer, R.run_helper, R.make_sim = check_result, known_answer, run_helper, make_sim
     R.KNOWN_LIBS = known_libs()
-    c.EXPECTED_FIRMWARE = FIRMWARE
+    c.EXPECTED_FIRMWARE = ACTIVE_FIRMWARE
     return R.library()
 
 
@@ -463,16 +523,23 @@ def selftest(lib):
 
 def report(session, facts, which):
     f = facts["s3"]
+    label = "FX3A 2.02" if (f.get("matched_build") or BUILD) == "fx3a_202" else "FX3 7.02"
     if which in WRITE_STEPS:
-        lines = ["FX3 7.02 step %s: %s" % (which, f["what"]), "OUTCOME: %s" % f["outcome"], str(f["outcome_line"])] + ["  " + ln for ln in f["problem_lines"]]
+        lines = ["%s step %s: %s" % (label, which, f["what"]), "OUTCOME: %s" % f["outcome"], str(f["outcome_line"])] + ["  " + ln for ln in f["problem_lines"]]
         session.save_bytes("fx3_report.txt", ("\n".join(lines) + "\n").encode())
         for ln in lines:
             session.say(ln)
         return
     note = state_4224_note(f)
-    lines = ["FX3 7.02 %s, %s" % (which, time.strftime("%Y-%m-%d %H:%M:%S")), f["header"], f["verdict"]] + ([note] if note else []) + [
-             "identity: %d same, %d differ" % (f["identity_same"], f["identity_differs"]),
-             "kernel: %s" % f["kernel_version"], "command line: %s" % f["kernel_command_line"]]
+    match_note = ("matched build: ILME-FX3A 2.02 (5/7 hashes match FX3 7.02; libmpr.so + page 0x4a8000 match FX3A 2.02)"
+                  if f.get("matched_build") == "fx3a_202" else None)
+    lines = ["%s %s, %s" % (label, which, time.strftime("%Y-%m-%d %H:%M:%S")), f["header"], f["verdict"]]
+    if match_note:
+        lines.append(match_note)
+    if note:
+        lines.append(note)
+    lines += ["identity: %d same, %d differ" % (f["identity_same"], f["identity_differs"]),
+              "kernel: %s" % f["kernel_version"], "command line: %s" % f["kernel_command_line"]]
     for s in f["coprocessor_sites"]:
         lines.append("  coprocessor %-16s %s len %-4d %s%s" % (s["name"], s["address"], s["length"], s["state"], "" if s["shown"] is None else "  (" + s["shown"] + ")"))
     lines += ["  " + ln for ln in f["libmpr_sites"]] + ["  " + ln for ln in f["avcam_guards"]]
@@ -580,6 +647,8 @@ def main():
         if not re.fullmatch(r"[0-9a-fA-F]{64}", a.remove_library):
             raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
         EXTRA_LIBS[a.remove_library.lower()] = "the file named with --remove-library"
+    if a.firmware_shown in SUPPORTED_FIRMWARES:
+        set_target_firmware(a.firmware_shown)
     lib = use(a.which)
     if a.dry_run or a.selftest:
         if a.selftest:                              # --dry-run and --selftest win over --go (the launchers always pass --go): nothing is sent
@@ -589,8 +658,8 @@ def main():
         else:
             print("\n".join(R.dry_run_lines(lib)))
         return
-    if not a.go or a.firmware_shown != FIRMWARE:
-        raise SystemExit("A live run needs --go and --firmware-shown %s (the version the camera's menu shows). Nothing was sent." % FIRMWARE)
+    if not a.go or a.firmware_shown not in SUPPORTED_FIRMWARES:
+        raise SystemExit("A live run needs --go and --firmware-shown 7.02 (FX3) or 2.02 (FX3A) (the version the camera's menu shows). Nothing was sent.")
     R.refusals(lib)
     selftest(lib)                                   # the flow must pass on the simulated camera on the day, before the real one
     import ct1_stage2_service as service
@@ -599,7 +668,7 @@ def main():
     R.CLEAR_SHA = a.clear_result or last_saved_sha()
     body = R.body_remove_only if a.remove_only else R.body_run
     with c.Session("remove_only" if a.remove_only else "fx3_%s" % a.which, test="CT6") as session:
-        session.results.update(firmware_shown_on_camera=a.firmware_shown, model=MODEL, which=a.which, library_sha256=PINS[a.which][1],
+        session.results.update(firmware_shown_on_camera=a.firmware_shown, model=MODEL, build=BUILD, which=a.which, library_sha256=PINS[a.which][1],
                                pc={"platform": platform.platform(), "python": sys.version.split()[0]})
         inner = service.connect(session)
         try:

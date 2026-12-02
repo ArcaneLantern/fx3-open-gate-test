@@ -1,6 +1,6 @@
-# FX3 open gate: test kit (firmware 7.02)
+# FX3 / FX3A open gate: test kit (FX3 7.02 & FX3A 2.02)
 
-<p><b>Open gate works on the FX3 (two testers, 2026-11-24).</b> This kit is the A7S III open-gate kit ported to the Sony FX3 (ILME-FX3) firmware 7.02. It records a true 3840 × 2560 picture of the whole sensor area at 23.98p (and, new, at 29.97p in NTSC and 25p in PAL), shows it at 3:2 on the rear screen, and sets the FX3's own De-Squeeze Display for it. The patch only writes to the camera's memory.</p>
+<p><b>Open gate works on the FX3 (two testers, 2026-11-24) and supports the FX3A on firmware 2.02 (verified against FX3A 2.02 firmware; not yet run on a physical FX3A with this kit).</b> This kit is the A7S III open-gate kit ported to the Sony FX3 (ILME-FX3) firmware 7.02 and FX3A (ILME-FX3A) firmware 2.02. It records a true 3840 × 2560 picture of the whole sensor area at 23.98p (and, new, at 29.97p in NTSC and 25p in PAL), shows it at 3:2 on the rear screen, and sets the camera's own De-Squeeze Display for it. The patch only writes to the camera's memory.</p>
 
 **Where it stands (2026-11-26):**
 
@@ -34,7 +34,7 @@
 
 **No C3 preview routine.** The A7S III kit adds an anamorphic preview on its C3 key. The FX3 has its own **De-Squeeze Display**, so this kit keeps that instead and sets its shapes for the 3:2 picture (see "De-Squeeze Display").
 
-**The rear screen.** Sony gives the FX3's monitor as 3.0-type, 1,440,000 dots, the same as the A7S III's. In the firmware's display table the only geometry with that many dots is 800 × 600, a **4:3** panel, and the first tester's dump read the panel's type: 2, a 4:3 panel. The 3:2 picture therefore has thin black bars above and below. The screen step works on a 4:3 and on a 3:2 panel.
+**The rear screen.** Sony gives the FX3's monitor as 3.0-type, 1,440,000 dots (800 × 600, **4:3**) and the FX3A's as 2.36M dots (1024 × 768 in the shared display timing table, also **4:3**). Both are 4:3 panels, so the 3:2 picture has thin black bars above and below. The screen step (`S16`, `lcd32dsq_fx3_v1`) computes height dynamically from panel width and uses 640 × 480-normalized focus-frame tables, so it works on FX3 and FX3A without modification.
 
 | Launcher | What it does | Writes to the camera? |
 |---|---|---|
@@ -66,10 +66,11 @@ Nothing in this kit writes to the camera's firmware or to its settings.
 
 ## Before you start
 
-1. The camera's menu must show **Ver. 7.02**. On any other version, stop and tell us the version.
+1. The camera's menu must show **Ver. 7.02** (ILME-FX3) or **Ver. 2.02** (ILME-FX3A). On any other version, stop and tell us the version.
 2. **USB Connection Mode: Mass Storage.**
 3. A charged battery. Do not record or play back while a step runs.
-4. **Shooting mode on the FX3** is set with the **MODE** button: press MODE, turn the control wheel to the mode, press the centre of the wheel. "A still mode" below means Program Auto, Aperture Priority, Shutter Priority or Manual Exposure; "Movie" is Movie (not S&Q Motion).
+4. **Shooting mode on the FX3 / FX3A** is set with the **MODE** button: press MODE, turn the control wheel to the mode, press the centre of the wheel. "A still mode" below means Program Auto, Aperture Priority, Shutter Priority or Manual Exposure; "Movie" is Movie (not S&Q Motion).
+   - **FX3A 2.02 service-mode note:** if service mode does not open after a cold boot in Still mode, switch **Still → Movie → Still** once (no recording needed) before plugging USB-C.
 
 ## Windows, once
 
@@ -100,6 +101,8 @@ The Linux kit is the A1 kit's Linux port, carried over unchanged apart from the 
 Each live run asks for your password: Linux keeps its usb-storage driver on the camera's memory card, and only root can unmount the card and hand the camera over to the script. The script unmounts the card first; it does not erase anything on it. The results go to the same `windows/camera_private` folder and are given back to your user afterwards.
 
 ## Android (not run on a phone or camera yet)
+
+**App 1.2 (2026-12-02): FX3A 2.02 support.** Accepts firmware `7.02` (FX3) and `2.02` (FX3A), validates FX3A 2.02's exact 7-hash fingerprint in `fx3_run.py`, and notes the FX3A Still → Movie → Still service-mode step.
 
 **App 1.1 (2026-11-29): the corrected 4224 × 2816 state.** The 4224 × 2816 choices now use the output-planes step `N16` in place of `D16` (see the top of this page: `D16` froze movie mode, issue 11). Nothing else changed; the app carries exactly this commit's `windows/tools`. Not run on a phone yet.
 

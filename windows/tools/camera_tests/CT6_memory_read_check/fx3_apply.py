@@ -1,4 +1,4 @@
-"""FX3 (ILME-FX3) firmware 7.02: apply, or put back, the open-gate state in the camera's MEMORY.
+"""FX3 (ILME-FX3, 7.02) / FX3A (ILME-FX3A, 2.02): apply, or put back, the open-gate state in the camera's MEMORY.
 
   python fx3_apply.py apply    [--no-screen] [--no-si] [--no-meta] [--only-24p] [--dry-run]
   python fx3_apply.py putback  [--no-screen] [--no-si] [--dry-run]
@@ -98,6 +98,7 @@ import ct1_common as c  # noqa: E402
 import fx3_run  # noqa: E402
 
 FIRMWARE = fx3_run.FIRMWARE
+FIRMWARES = fx3_run.FIRMWARES
 STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen": ("S16",), "screen-putback": ("S17",),
          "playback": ("P29",), "playback-putback": ("P30",),
          # the 4224x2816 state (memory first, as the FX6 kit) and its sensor step alone into the 3840x2560 file
@@ -131,7 +132,7 @@ def sessions():
     return out
 
 
-def last_check():
+def last_check(expected_build=None):
     """The newest saved read-only check of this kit that fetched a result: (folder name, ready?) or None. A check that stopped before the
     camera answered (no driver yet, no camera seen, an old result on the RAM disk) says nothing and is skipped. A check made with another
     kit (the A7S III's s3read, the ZV-E1's zvread) does not count: its header is not this helper's."""
@@ -140,7 +141,10 @@ def last_check():
         f = (res.get("ct6", {}).get("result") or {}).get("s3")
         if res.get("which") in ("check", "dump") and f:       # a dump makes every check the check makes, and gives the same verdict
             current = any(v in f.get("header", "") for v in ("fx3read_v1 ", "fx3read_v2 ")) and "ILME-FX3 7.02" in f.get("header", "")
-            return folder.name, current and bool(f.get("ready")) and not f.get("identity_differs")
+            ok = current and bool(f.get("ready")) and not f.get("identity_differs")
+            if ok and expected_build is not None:
+                ok = (f.get("matched_build") or "fx3_702") == expected_build
+            return folder.name, ok
     return None
 
 
@@ -195,7 +199,7 @@ def wait_for_replug(timeout=900):
     return True
 
 
-def movie_session(what="apply"):
+def movie_session(what="apply", shown=None):
     """The closing read-only session, taken in movie mode: the camera starts its picture in movie mode when it ends."""
     say()
     say("=" * 78)
@@ -210,7 +214,8 @@ def movie_session(what="apply"):
         say("The camera did not come back as a USB drive. The steps are applied all the same.")
         say("If the live view is glitchy: start and stop a short recording, or run dump_info in Movie.")
         return
-    cmd = [sys.executable, "-I", "-B", str(RUNNER), "dump", "--go", "--firmware-shown", FIRMWARE]
+    fw = shown or fx3_run.ACTIVE_FIRMWARE
+    cmd = [sys.executable, "-I", "-B", str(RUNNER), "dump", "--go", "--firmware-shown", fw]
     clear = last_result_sha()
     if clear:
         cmd += ["--clear-result", clear]
@@ -263,6 +268,8 @@ def check_ready(facts):
     head = f.get("header", "")
     current = any(v in head for v in ("fx3read_v1 ", "fx3read_v2 ")) and "ILME-FX3 7.02" in head
     ok = bool(facts.get("header_ok")) and current and bool(f.get("ready")) and not f.get("identity_differs")
+    if ok and f.get("matched_build") and f["matched_build"] != fx3_run.BUILD:
+        return False, "camera matched %s, not %s (%s): nothing is written" % (f["matched_build"], fx3_run.BUILD, fx3_run.ACTIVE_FIRMWARE)
     return ok, "%s%s" % (f.get("verdict", "no verdict line"), "" if ok else ": nothing is written unless the read-only check says READY")
 
 
@@ -323,7 +330,7 @@ def one_session_apply(what, plan, shown, applying, new_state):
     say("done. Before it, the whole plan runs on the simulated camera, and each library passes its own refusals and self-test.")
     import platform
     res = osn.run_live(plan, libs, ad, shown, first_clear=last_result_sha(),
-                       record={"which": "one_session", "model": fx3_run.MODEL, "what": what,
+                       record={"which": "one_session", "model": fx3_run.MODEL, "build": fx3_run.BUILD, "what": what,
                                "pc": {"platform": platform.platform(), "python": sys.version.split()[0]}})
     rec = res.get("one_session") or {}
     for n, e in enumerate(rec.get("steps", []), 1):
@@ -406,8 +413,8 @@ def main():
             raise SystemExit("%s is missing or is not the pinned build. Nothing was sent." % name)
     movie = closing and a.movie_check
     plan = one_session_plan(steps, applying)
-    say("FX3 7.02, %s: %d steps, %s" % (a.what, len(steps), "one USB session per step, with a replug in between" if a.replug else
-                                         "all in ONE USB session" + (", after the read-only check in the same session" if applying else "")))
+    say("FX3 7.02 / FX3A 2.02, %s: %d steps, %s" % (a.what, len(steps), "one USB session per step, with a replug in between" if a.replug else
+                                                    "all in ONE USB session" + (", after the read-only check in the same session" if applying else "")))
     if not a.replug and applying:
         say("  0. check  %s  (library %s...)" % ("the read-only check: nothing is written unless it says VERDICT READY", fx3_run.PINS["check"][1][:16]))
     for n, k in enumerate(steps, 1):
@@ -467,23 +474,31 @@ def main():
         say("Before you go on: %s, a charged battery," % STILL)
         say("and a camera that was cold booted and has not been in Movie or S&Q since. (If it starts in Movie: choose a still mode,")
         say("pull the battery for 10 seconds, put it back and switch on: it starts in the still mode.)")
+        say("  FX3A 2.02 note: if service mode does not open after a cold boot, switch to Movie and back to Still once before plugging USB.")
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
     else:
         say("Before you go on: a charged battery, and %s." % STILL)
-    if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
-        raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
+    shown = input("Firmware version in the camera's menu (7.02 for FX3, 2.02 for FX3A): ").strip()
+    if shown not in fx3_run.SUPPORTED_FIRMWARES:
+        raise SystemExit("Not 7.02 (FX3) or 2.02 (FX3A). Nothing was sent.")
+    fx3_run.set_target_firmware(shown)
+    if a.replug and applying:
+        chk_build = last_check(fx3_run.BUILD)
+        if chk_build is None or not chk_build[1]:
+            raise SystemExit("The newest saved read-only check of this kit (%s) does not match %s (%s). Run check_readonly first and get VERDICT READY. Nothing was sent."
+                             % (chk_build[0] if chk_build else "none", fx3_run.MODEL, shown))
     if input("Type YES to write to the camera's memory: ").strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
-        one_session_apply(a.what, plan, FIRMWARE, applying, new_state)
+        one_session_apply(a.what, plan, shown, applying, new_state)
     for n, k in enumerate(steps if a.replug else (), 1):
         if not wait_for_drive(n == 1):
             raise SystemExit("The camera did not show up as a USB drive. Stopped before step %d (%s)." % (n, k))
         say()
         say("=" * 78)
         say("Step %d of %d: %s, %s" % (n, len(steps), k, fx3_run.WRITE_STEPS[k][2]))
-        cmd = [sys.executable, "-I", "-B", str(RUNNER), k, "--go", "--writes-memory", "--firmware-shown", FIRMWARE]
+        cmd = [sys.executable, "-I", "-B", str(RUNNER), k, "--go", "--writes-memory", "--firmware-shown", shown]
         clear = last_result_sha()
         if clear:
             cmd += ["--clear-result", clear]
@@ -560,7 +575,7 @@ def main():
             say(">>> BEFORE you unplug: set %s. Then unplug USB." % MOVIE)
             say("    If the live view is glitchy: start and stop a short recording, or run dump_info in Movie.")
         else:
-            movie_session(a.what)
+            movie_session(a.what, shown)
         say()
         say("Use only XAVC HS 4K, XAVC S 4K%s at %s while it is applied: 50p and faster are not open gate (they are refused when recording),"
             % ("" if not with_si else " or XAVC S-I 4K", "24p (23.98p)" if a.only_24p else "24p, or 30p (NTSC) / 25p (PAL)"))
