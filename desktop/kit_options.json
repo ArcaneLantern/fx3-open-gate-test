@@ -134,6 +134,38 @@
     "--rate300"
    ],
    "text": "put the 4224x2816 state applied at 300 Mbps back to stock."
+  },
+  {
+   "name": "Noise reduction off (temporal + spatial)",
+   "args": [
+    "nr-off"
+   ],
+   "text": "Disable temporal 3DNR (V16) and spatial NR CamNrs (Y16) in video. Works standalone or together with open gate."
+  },
+  {
+   "name": "Put back noise reduction (temporal + spatial)",
+   "args": [
+    "nr-putback"
+   ],
+   "text": "Put temporal 3DNR and spatial NR back to stock (Y17, V17)."
+  },
+  {
+   "name": "Noise reduction off (temporal + spatial + LIM28)",
+   "args": [
+    "nr-off",
+    "--nr-off",
+    "--lim28-off"
+   ],
+   "text": "Disable temporal 3DNR (V16), spatial NR and high-ISO LIM28 limiter (Z16) in video."
+  },
+  {
+   "name": "Put back noise reduction (temporal + spatial + LIM28)",
+   "args": [
+    "nr-putback",
+    "--nr-off",
+    "--lim28-off"
+   ],
+   "text": "Put temporal 3DNR, spatial NR and high-ISO LIM28 limiter back to stock (Z17, V17)."
   }
  ],
  "choices": [],
@@ -153,12 +185,40 @@
    ],
    "default": false,
    "text": "After an apply: one more read-only session in Movie (unplug, set Movie, plug in again). On the A7S III it corrected a glitchy live view; a short recording does the same. Nothing is written in it."
+  },
+  {
+   "name": "Temporal NR off (3DNR)",
+   "args": [
+    "--nrv-off"
+   ],
+   "default": false,
+   "text": "Combine temporal 3DNR bypass (V16/V17) with an apply/put back, or pick specific NR switches for nr-off."
+  },
+  {
+   "name": "Spatial NR off (CamNrs)",
+   "args": [
+    "--nrs-off"
+   ],
+   "default": false,
+   "text": "Combine spatial NR bypass (Y16/Y17, or Z16/Z17 with LIM28) with an apply/put back, or pick specific NR switches."
+  },
+  {
+   "name": "High-ISO limiter off (LIM28)",
+   "args": [
+    "--lim28-off"
+   ],
+   "default": false,
+   "text": "Combine high-ISO LIM28 spatial clamping bypass (U16/U17, or Z16/Z17 with spatial NR) with an apply/put back."
   }
  ],
  "extra": [
   "--no-screen",
   "--no-si",
-  "--no-meta"
+  "--no-meta",
+  "--nr-off",
+  "--nrv-off",
+  "--nrs-off",
+  "--lim28-off"
  ],
  "modes": [
   {

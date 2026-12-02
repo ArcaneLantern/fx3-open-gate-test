@@ -64,6 +64,13 @@ done
 for L in 16 17; do
   "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_dmm7slot_fx3_v2.h"' readcheck.c "$SEN" -o "$H/libJit_fx3_N$L.so"
 done
+# Noise reduction control levers (CamNrv 3DNR bypass, CAMNRS spatial NR bypass, LIM28 bypass).
+for P in "V nrvoff" "Y nrsoff" "U lim28off" "Z nrslim28off"; do
+  set -- $P
+  for L in 16 17; do
+    "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_$2_fx3_v1.h\"" readcheck.c "$SEN" -o "$H/libJit_fx3_$1$L.so"
+  done
+done
 cd "$H"
 for L in 5 6 16 17 19 20; do echo "$(sha256sum libJit_fx3_L$L.so | cut -d' ' -f1) $(stat -c %s libJit_fx3_L$L.so) level $L"; done
-for N in N19 N20 S16 S17 P29 P30 I19 I20 O5 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17; do echo "$(sha256sum libJit_fx3_$N.so | cut -d' ' -f1) $(stat -c %s libJit_fx3_$N.so) step $N"; done
+for N in N19 N20 S16 S17 P29 P30 I19 I20 O5 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17; do echo "$(sha256sum libJit_fx3_$N.so | cut -d' ' -f1) $(stat -c %s libJit_fx3_$N.so) step $N"; done

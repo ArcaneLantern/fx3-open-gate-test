@@ -154,7 +154,12 @@ WORD_REGIONS = {"outsz2560_fx3_v1": ((SIZE_TABLE,), ()),
                 # three frame tables; a guard may also lie in the fit-mode function and its tables, the two calculators or the crop function
                 "lcd32dsq_fx3_v1": (((0x1DF6A8, 0x1DF6B0), (0x1DF700, 0x1DF718), (0x1DF7B8, 0x1DF7C0), (0x5FAF34, 0x5FAF38), (0x5FAF68, 0x5FAF6C),
                                      (0xD2E510, 0xD2E588), (0xD2E588, 0xD2E600), (0xD2E600, 0xD2E678)),
-                                    ((0x1DF458, 0x1DF4EC), (0x1DF680, 0x1DF884), (0x5FAF04, 0x5FAFF6)))}
+                                    ((0x1DF458, 0x1DF4EC), (0x1DF680, 0x1DF884), (0x5FAF04, 0x5FAFF6))),
+                # Noise reduction control levers (CamNrv 3DNR bypass, CAMNRS spatial NR bypass, LIM28 bypass)
+                "nrvoff_fx3_v1": (((0x1435CE0, 0x1435CE4),), ((0x408600, 0x408618), (0x1435CDC, 0x1435CE8))),
+                "nrsoff_fx3_v1": (((0x1A45770, 0x1A45774),), ((0x8014A4, 0x8014B4), (0x801674, 0x801684), (0x1A45774, 0x1A45778))),
+                "lim28off_fx3_v1": (((0x1A45770, 0x1A45774),), ((0x8014A4, 0x8014B4), (0x801674, 0x801684), (0x1A45774, 0x1A45778))),
+                "nrslim28off_fx3_v1": (((0x1A45770, 0x1A45774),), ((0x8014A4, 0x8014B4), (0x801674, 0x801684), (0x1A45774, 0x1A45778)))}
 
 
 def words_header(name="outsz2560_fx3_v1"):
@@ -167,10 +172,13 @@ def words_header(name="outsz2560_fx3_v1"):
     inside = lambda a, n: within(a, n, site_regions)
     assert sites and all(len(o) == len(n) == 4 and o != n and a % 4 == 0 and inside(a, 4) for a, o, n in sites)
     assert guards and all(0 < len(b) <= 16 and within(a, len(b), site_regions + guard_only) for a, b in guards)
-    if "artifact_sha256" in d:                           # a design of words inside the loaded image: every byte is the file's
+    if "artifact_sha256" in d:                           # a design of words inside the loaded image (or zero-init BSS): every byte matches
         image = (EX / "nflasha8/cpapp-b.bin").read_bytes()
         assert d["artifact_sha256"] == hashlib.sha256(image).hexdigest()
-        assert all(image[a - BASE:a - BASE + 4] == o for a, o, _ in sites) and all(image[a - BASE:a - BASE + len(b)] == b for a, b in guards)
+        for a, o, _ in sites:
+            assert (image[a - BASE:a - BASE + 4] == o) if a < IMAGE_END else (o == b"\0" * 4)
+        for a, b in guards:
+            assert (image[a - BASE:a - BASE + len(b)] == b) if a < IMAGE_END else (b == b"\0" * len(b))
     if "dmmcfg_sha256" in d:                             # a design of words in the run-time copy of DmmCfg.bin: every byte is the file's
         cfg = (EX / "nflasha8/DmmCfg.bin").read_bytes()
         assert d["dmmcfg_sha256"] == hashlib.sha256(cfg).hexdigest() and "artifact_sha256" not in d
@@ -332,3 +340,5 @@ if __name__ == "__main__":
     print("   words header, output size (K16 / K17):", words_header("outsz4224_fx3_v1"))
     for n in ("ogfile4224_fx3_v1", "ogfile4224nm_fx3_v1", "ogfile4224r300_fx3_v1"):
         print("   mp header %s:" % n, mp_header(n))
+    for n in ("nrvoff_fx3_v1", "nrsoff_fx3_v1", "lim28off_fx3_v1", "nrslim28off_fx3_v1"):
+        print("   words header, NR %s:" % n, words_header(n))

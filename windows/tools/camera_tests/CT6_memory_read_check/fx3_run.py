@@ -120,9 +120,18 @@ WRITE_STEPS = {
     # block and movie mode froze (repo issue 11). apply4224 uses N16; N17 also puts back D16.
     "N16": ("libJit_fx3_N16.so", "2daad0aab3ad7e66915d7c45468fbff377078787ccc1df4d56ca871253ed534f", "apply the output planes dmm7slot_fx3_v2 (twelve words: D16's ten, and the HD layout's last 0x3f6 slot as an 8 KB spacer so that both layouts fit and every plane holds the picture)"),
     "N17": ("libJit_fx3_N17.so", "3a9a9c764d2bffe53d0366944c438b015b7b57c815191997addd3c16c4764704", "put back the output planes dmm7slot_fx3_v2 (also D16's ten words)"),
+    # Noise reduction control levers (CamNrv 3DNR bypass, CAMNRS spatial NR bypass, LIM28 bypass)
+    "V16": ("libJit_fx3_V16.so", "3a68e19c46fc5a533b11dc726743305e6ae419393f77e66e86a1d78b546c2c82", "apply temporal 3DNR bypass nrvoff_fx3_v1 (CamNrv mode 1)"),
+    "V17": ("libJit_fx3_V17.so", "a9002c8ed5e68aec31eda6604695a22c2483b36976cf21f491bd6e17c9fcbeac", "put back temporal 3DNR bypass nrvoff_fx3_v1"),
+    "Y16": ("libJit_fx3_Y16.so", "fb5887fda75c5f61b1e826aeb8a371171c4f00e7a6d557e02e0055b7bfdcd230", "apply spatial NR bypass nrsoff_fx3_v1 (CamNrOnOff = 1)"),
+    "Y17": ("libJit_fx3_Y17.so", "e14f16c7f621bd67ef49544adbbf3b554a58fec90396644318998cc62dc21dc3", "put back spatial NR bypass nrsoff_fx3_v1"),
+    "U16": ("libJit_fx3_U16.so", "c962850f1df55dfc68f82e4676afd12c4c3582ca947c0988f75a4b2494d5eece", "apply high-ISO LIM28 limiter bypass lim28off_fx3_v1"),
+    "U17": ("libJit_fx3_U17.so", "b33f329945262211b90f85128dd5085449df288c3f96d57fe48b30664bf2929b", "put back high-ISO LIM28 limiter bypass lim28off_fx3_v1"),
+    "Z16": ("libJit_fx3_Z16.so", "58f117c5ed0d8bf280298c0d5fbb2d343690832a54416063a91cde1691538b5d", "apply spatial NR + LIM28 bypass nrslim28off_fx3_v1"),
+    "Z17": ("libJit_fx3_Z17.so", "d2b88cfa2824234279ed14d84e967248595118ef39f5deb04e18d65259a2106b", "put back spatial NR + LIM28 bypass nrslim28off_fx3_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "O": 800, "H": 900, "D": 1000, "K": 1100, "J": 1200, "R": 1300}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "O": 800, "H": 900, "D": 1000, "K": 1100, "J": 1200, "R": 1300, "V": 1400, "Y": 1500, "U": 1600, "Z": 1700}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_fx3_native.py, the firmware's own fit)
 # Libraries this kit published before and no longer runs. With PINS they are the files a run may delete from the camera's service partition
