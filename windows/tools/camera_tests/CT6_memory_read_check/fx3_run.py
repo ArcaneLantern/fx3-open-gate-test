@@ -150,6 +150,11 @@ WRITE_STEPS = {
     "a17": ("libJit_fx3_a17.so", "aba04d0b63625843460022289353550cd9c579d859791c8a3b0746db9f490178", "put back ddxbase_fx3_v1 step 2 (zero 39 cave words at 0xacaf40..0xacafdc)"),
     "b16": ("libJit_fx3_b16.so", "f891244c302d1003644e9ad396272cf0cd3bccf57e9f6e8ae65287962c591476", "apply ddxbase_fx3_v1 step 2 (1 single atomic commit word at 0x79655c)"),
     "b17": ("libJit_fx3_b17.so", "ed58d100b977e0eca7bb09368be867f3f1c21ffd40844fd9a1a74260215d65b2", "put back ddxbase_fx3_v1 step 1 (1 single atomic commit word at 0x79655c back to stock)"),
+    # F18 / F19 / F20: card-speed check of movie recording removed (libmpr.so RateCheck::GetMediaTransferRateInh: 2 NOPs).
+    # Offline-emulated only, NOT yet run on physical FX3 7.02 hardware (hardware-proven on ZV-E1 #32 and FX30). Targets FX3 7.02 (FX3A 2.02 is cleanly refused by ELF-header guard).
+    "F18": ("libJit_fx3_F18.so", "cc1c3332635b0db2cc62f76787857ebb0cd78a9560c19f8700a0e9b47ae93bcc", "check (read-only) cardspeed_off_fx3_v1: libmpr.so check and both sites, no write"),
+    "F19": ("libJit_fx3_F19.so", "952ee5b2d177a18831e1ef2767b30bf4ead5dbba38c6fe55d9ab745afd695f02", "apply cardspeed_off_fx3_v1 (movie card-speed check off; 2 NOPs in libmpr.so; offline-emulated only)"),
+    "F20": ("libJit_fx3_F20.so", "3ee80bc9b9ea9267b27b6eafc6b995ad1e5841c52973780db22996b4cf7e6c68", "put back cardspeed_off_fx3_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 # This body's facts for WHAT THIS SAYS, the last lines of a check and a dump (what_it_says.py). The camera's own stop ("FW: S-Ele Refresh ng force
@@ -159,7 +164,7 @@ SAYS = what_it_says.camera(
     elsewhere=("P29", "P30", "I19", "I20", "D16", "D17", "N16", "N17", "V17", "Y16", "Y17", "U16", "U17", "Z16", "Z17", "b15", "a16", "a17",
         "b16", "b17"), elsewhere_words="playback, XAVC S-I, the output planes, noise reduction and hot pixels",
     others=("H5", "K16", "K19", "J19", "R19"), sizes=((4224, 2816),), own_stop=(0x4092a6, 0x409299), own_stop_from=0x40948b, frames="r9", stamp="r10")
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "O": 800, "H": 900, "D": 1000, "K": 1100, "J": 1200, "R": 1300, "V": 1400, "Y": 1500, "U": 1600, "Z": 1700, "a": 2900, "b": 3000}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "O": 800, "H": 900, "D": 1000, "K": 1100, "J": 1200, "R": 1300, "V": 1400, "Y": 1500, "U": 1600, "Z": 1700, "a": 2900, "b": 3000, "F": 1800}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_fx3_native.py, the firmware's own fit)
 # Libraries this kit published before and no longer runs. With PINS they are the files a run may delete from the camera's service partition
