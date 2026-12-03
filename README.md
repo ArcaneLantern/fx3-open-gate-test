@@ -57,6 +57,8 @@
 | `playback_fix_putback.cmd` | Puts the playback step back | Yes: memory only |
 | `ddxbase_apply.cmd` | **Optional, offline-emulated only (NOT yet run on a physical FX3 / FX3A).** Open-gate dead/hot-pixel fix (`ddxbase_fx3_v1`: `b15` check, `a16` cave, `b16` commit word). Can also be combined via `--ddxbase` | **Yes: memory only** |
 | `ddxbase_putback.cmd` | Puts `ddxbase_fx3_v1` back (`b17` commit word first, then `a17` cave zeroed) | Yes: memory only |
+| `hbr_apply.cmd` | **Optional, offline-emulated only (NOT yet run on physical FX3 / FX3A hardware).** Raises 40 4K Long-GOP profiles (XAVC HS 4K & XAVC S 4K at 23.98p, 25p, 29.97p) to 200 / 300 Mbps (`E19`, 160 `av-cam.bin` data sites, 0 code sites; port of hardware-proven ZV-E1 PR #38). Works standalone or stacked on 3840 × 2560 open gate (`L19`); use `--hbr` with `apply` or run standalone | **Yes: memory only** |
+| `hbr_putback.cmd` | Puts higher bitrates (`E20`) back to stock | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or to its settings.
 

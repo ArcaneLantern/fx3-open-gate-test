@@ -107,7 +107,8 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          "realrows": ("H5", "L16", "L19"), "realrows-putback": ("L20", "L17", "H6"),
          # Open-gate dead/hot-pixel fix (ddxbase_fx3_v1; offline-emulated only, NOT yet run on a physical FX3 / FX3A)
          "ddxbase-check": ("b15",), "ddxbase": ("b15", "a16", "b16"), "ddxbase-putback": ("b17", "a17"),
-         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
+         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17"),
+         "hbr": ("E19",), "hbr-putback": ("E20",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 DDX_STATES = ("ddxbase-check", "ddxbase", "ddxbase-putback")
@@ -392,6 +393,7 @@ def main():
     ap.add_argument("--no-meta", action="store_true", help="with apply: the first kit's encoder step (N19), whose MP4 headers keep saying 3840x2160")
     ap.add_argument("--only-24p", action="store_true", help="with apply: the earlier sensor step (O5: 24p only, NTSC only; the one that ran on FX3s) for L5")
     ap.add_argument("--rate300", action="store_true", help="with apply4224 or putback4224: the encoder step R19 / R20, whose 100M record settings record at 300 Mbps")
+    ap.add_argument("--hbr", action="store_true", help="with apply, putback, realrows or realrows-putback: raise 4K Long-GOP bitrates to 200/300 Mbps (E19/E20; offline-emulated only)")
     ap.add_argument("--nr-off", action="store_true", help="disable temporal 3DNR (V16/V17) and spatial NR (Y16/Y17) in video")
     ap.add_argument("--nrv-off", action="store_true", help="disable temporal 3DNR (V16/V17) in video")
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
@@ -410,6 +412,8 @@ def main():
         raise SystemExit("--no-meta goes with apply, apply4224 or realrows (the put back L20 / K20 puts back either encoder step). Nothing was sent.")
     if a.rate300 and (a.what not in ("apply4224", "putback4224") or a.no_meta):
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
+    if a.hbr and a.what not in SI_STATES:
+        raise SystemExit("--hbr goes with apply, putback, realrows or realrows-putback (or standalone hbr / hbr-putback; for 4224x2816 use --rate300). Nothing was sent.")
     if a.only_24p and a.what != "apply":
         raise SystemExit("--only-24p goes with apply (the put back L6 puts back either sensor step). Nothing was sent.")
     if a.ddxbase and not state:
@@ -429,9 +433,11 @@ def main():
     with_si = not a.no_si and a.what in SI_STATES    # XAVC S-I 4K: last on apply (a refusal there leaves the other steps applied), first on put back
     if with_si:
         steps = steps + ("I19",) if a.what in APPLIES else ("I20",) + steps
-    applying = a.what in APPLIES or a.what in ("screen", "playback", "nr-off", "ddxbase")
+    applying = a.what in APPLIES or a.what in ("screen", "playback", "nr-off", "ddxbase", "hbr")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
+    if a.hbr:
+        steps = steps + ("E19",) if applying else ("E20",) + steps
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -505,6 +511,11 @@ def main():
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
     elif a.what in DDX_STATES:
         pass
+    elif a.what == "hbr":
+        say("Higher bitrates (E19, hbr_fx3_v1): 200/300 Mbps for 40 4K Long-GOP profiles (23.98p, 25p, 29.97p).")
+        say("  Offline-emulated only, NOT YET RUN ON PHYSICAL FX3 / FX3A HARDWARE (port of hardware-proven ZV-E1 PR #38).")
+        say("  Works standalone on stock firmware or stacked with 3840x2560 open gate (L19). Refuses cleanly if 4224x2816 (K19/R19) is applied.")
+        say("  Use a fast SD card (V60 / V90) or CFexpress for sustained ~300 Mbps writes.")
     elif applying:
         say("The first kit ran on an FX3 (2026-11-24): open gate recorded and the screen showed 3:2. New since then and not run yet: step L19")
         say("  also makes the MP4 headers say 3840x2560 (use --no-meta for the first kit's encoder step), and since 2026-11-26 the open gate")
@@ -572,6 +583,9 @@ def main():
     if any(k in ("a16", "b16", "a17", "b17") for k in steps):
         say("Open-gate dead/hot-pixel fix (ddxbase_fx3_v1) %s. Put back with ddxbase-putback or a 10-second battery pull."
             % ("applied" if applying else "put back"))
+    if any(k in ("E19", "E20") for k in steps):
+        say("Higher bitrates (hbr_fx3_v1, 200/300 Mbps 4K Long-GOP; offline-emulated only, NOT yet run on physical FX3 / FX3A hardware) %s."
+            % ("applied — use a V60/V90 or CFexpress card" if applying else "put back to stock"))
     if a.what == "apply4224":
         say("THE 4224x2816 STATE. Record a few seconds in XAVC HS 4K at 24p first, stop, and check the clip on a computer; then XAVC S 4K.")
         say("  Expected: a 4224 x 2816 file, the central 4224 x 2816 of the sensor pixel for pixel, at the record setting's bit rate%s;"
