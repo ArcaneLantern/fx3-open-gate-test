@@ -107,10 +107,13 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          "realrows": ("H5", "L16", "L19"), "realrows-putback": ("L20", "L17", "H6"),
          # Open-gate dead/hot-pixel fix (ddxbase_fx3_v1; offline-emulated only, NOT yet run on a physical FX3 / FX3A)
          "ddxbase-check": ("b15",), "ddxbase": ("b15", "a16", "b16"), "ddxbase-putback": ("b17", "a17"),
+         # Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix in libmpr.so (xml3x2_fx3_v1; offline-emulated only, NOT yet run on a physical FX3 / FX3A)
+         "xml3x2-check": ("x36",), "xml3x2": ("x36", "x37"), "xml3x2-putback": ("x38",),
          "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 DDX_STATES = ("ddxbase-check", "ddxbase", "ddxbase-putback")
+XML_STATES = ("xml3x2-check", "xml3x2", "xml3x2-putback")
 SI_STATES = ("apply", "putback", "realrows", "realrows-putback")                                  # the states with the XAVC S-I step (3840x2560 output)
 FIT_4224 = fx3_run.FIT_4224
 
@@ -290,8 +293,8 @@ def check_ready(facts):
 
 def one_session_plan(steps, applying):
     """The read-only check first for an apply (nothing is written unless it says READY), then the steps.
-    Steps that start with their own read-only check (b15) skip the generic check so they can run on top of an applied open-gate state."""
-    return (("check",) if applying and steps[0] != "b15" else ()) + tuple(steps)
+    Steps that start with their own read-only check (b15, x36) skip the generic check so they can run on top of an applied open-gate state."""
+    return (("check",) if applying and steps[0] not in ("b15", "x36") else ()) + tuple(steps)
 
 
 def kit_adapter(plan):
@@ -397,6 +400,7 @@ def main():
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
     ap.add_argument("--ddxbase", action="store_true", help="with an open-gate apply/putback: include ddxbase_fx3_v1 open-gate dead/hot-pixel fix (b15/a16/b16 apply, b17/a17 putback; offline-emulated only, NOT yet run on a physical FX3 / FX3A)")
+    ap.add_argument("--xml3x2", action="store_true", help="with an open-gate apply/putback: include xml3x2_fx3_v1 scoped 3:2 XML sidecar + Long-GOP AVC level fix (x36/x37 apply, x38 putback; offline-emulated only, NOT yet run on a physical FX3 / FX3A)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
@@ -414,9 +418,11 @@ def main():
         raise SystemExit("--only-24p goes with apply (the put back L6 puts back either sensor step). Nothing was sent.")
     if a.ddxbase and not state:
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
+    if a.xml3x2 and not state:
+        raise SystemExit("--xml3x2 goes with an open-gate apply or put back (use xml3x2 / xml3x2-putback standalone). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
-    if any_nr and a.what == "ddxbase-check":
-        raise SystemExit("ddxbase-check is read-only; NR flags apply to write forms only. Nothing was sent.")
+    if any_nr and a.what in ("ddxbase-check", "xml3x2-check"):
+        raise SystemExit("%s is read-only; NR flags apply to write forms only. Nothing was sent." % a.what)
     if a.no_meta:
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
@@ -429,9 +435,11 @@ def main():
     with_si = not a.no_si and a.what in SI_STATES    # XAVC S-I 4K: last on apply (a refusal there leaves the other steps applied), first on put back
     if with_si:
         steps = steps + ("I19",) if a.what in APPLIES else ("I20",) + steps
-    applying = a.what in APPLIES or a.what in ("screen", "playback", "nr-off", "ddxbase")
+    applying = a.what in APPLIES or a.what in ("screen", "playback", "nr-off", "ddxbase", "xml3x2")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
+    if a.xml3x2:
+        steps = steps + STEPS["xml3x2"] if a.what in APPLIES else STEPS["xml3x2-putback"] + steps
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -479,8 +487,15 @@ def main():
     say()
     if a.what == "ddxbase-check":
         say("This is READ-ONLY (zero memory writes): it checks all 4 guards, 39 cave words and 1 commit word of ddxbase_fx3_v1.")
+    elif a.what == "xml3x2-check":
+        say("This is READ-ONLY (zero memory writes): it checks all 7 guards and 8 sites of xml3x2_fx3_v1 in libmpr.so.")
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what in XML_STATES or a.xml3x2:
+        say("SCOPED 3:2 XML SIDECAR + LONG-GOP AVC LEVEL FIX (xml3x2_fx3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON A PHYSICAL FX3 OR FX3A.")
+        say("  The identical mechanism was hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#35).")
+        say("  Writes cave at 0x6ecc0 FIRST, Long-GOP AVC level at 0x21fb0c SECOND, and NrtMetaWrapper::Init hook at 0x25027c LAST (x37).")
+        say("  Put back restores hook 0x25027c FIRST, then AVC level and cave (x38). A cold boot (battery out for 10 seconds) also restores stock.")
     if a.what in DDX_STATES or a.ddxbase:
         say("OPEN-GATE DEAD/HOT-PIXEL FIX (ddxbase_fx3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON A PHYSICAL FX3 OR FX3A.")
         say("  The identical IMX510 mechanism was hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#34).")
@@ -503,7 +518,7 @@ def main():
         say("This test RAN on an NTSC FX3 (issue 11: records, plays, live view right). Only its first step (H5) differs from the default state.")
     elif a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
-    elif a.what in DDX_STATES:
+    elif a.what in DDX_STATES or a.what in XML_STATES:
         pass
     elif applying:
         say("The first kit ran on an FX3 (2026-11-24): open gate recorded and the screen showed 3:2. New since then and not run yet: step L19")
@@ -571,6 +586,9 @@ def main():
             % ("applied" if applying else "put back", ", ".join(k for k in steps if k[0] in "VYUZ")))
     if any(k in ("a16", "b16", "a17", "b17") for k in steps):
         say("Open-gate dead/hot-pixel fix (ddxbase_fx3_v1) %s. Put back with ddxbase-putback or a 10-second battery pull."
+            % ("applied" if applying else "put back"))
+    if any(k in ("x37", "x38") for k in steps):
+        say("Scoped 3:2 XML sidecar + Long-GOP AVC level fix (xml3x2_fx3_v1) %s. Put back with xml3x2-putback or a 10-second battery pull."
             % ("applied" if applying else "put back"))
     if a.what == "apply4224":
         say("THE 4224x2816 STATE. Record a few seconds in XAVC HS 4K at 24p first, stop, and check the clip on a computer; then XAVC S 4K.")

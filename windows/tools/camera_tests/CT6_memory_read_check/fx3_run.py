@@ -139,9 +139,14 @@ WRITE_STEPS = {
     "a17": ("libJit_fx3_a17.so", "aba04d0b63625843460022289353550cd9c579d859791c8a3b0746db9f490178", "put back ddxbase_fx3_v1 step 2 (zero 39 cave words at 0xacaf40..0xacafdc)"),
     "b16": ("libJit_fx3_b16.so", "f891244c302d1003644e9ad396272cf0cd3bccf57e9f6e8ae65287962c591476", "apply ddxbase_fx3_v1 step 2 (1 single atomic commit word at 0x79655c)"),
     "b17": ("libJit_fx3_b17.so", "ed58d100b977e0eca7bb09368be867f3f1c21ffd40844fd9a1a74260215d65b2", "put back ddxbase_fx3_v1 step 1 (1 single atomic commit word at 0x79655c back to stock)"),
+    # x36 / x37 / x38: scoped 3:2 NRT XML sidecar (.rela.dyn cave 0x6ecc0 + hook 0x25027c) + Long-GOP AVC level fix (0x21fb0c) in libmpr.so (xml3x2_fx3_v1, contrib/fx3/xml3x2).
+    # Offline-emulated only (NOT yet run on a physical FX3 / FX3A); identical mechanism hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#35).
+    "x36": ("libJit_fx3_x36.so", "1d5eb875afca67c48403c01002b58d403c8b5deb402da6e262405597b0e95452", "check (read-only) xml3x2_fx3_v1: 7 guards and 8 sites in libmpr.so; no write"),
+    "x37": ("libJit_fx3_x37.so", "70e8409c03c0eb3ba23928abd1108266e57263dde1f0657fac6743ea23565c51", "apply xml3x2_fx3_v1 (scoped 3:2 XML sidecar cave at 0x6ecc0 + Long-GOP AVC level at 0x21fb0c + hook 0x25027c LAST)"),
+    "x38": ("libJit_fx3_x38.so", "cb961d5c1d0e910b90f970c609291d6558c839249dddc9c4dc2070376aafe88f", "put back xml3x2_fx3_v1 (hook 0x25027c FIRST, then AVC level and cave)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "O": 800, "H": 900, "D": 1000, "K": 1100, "J": 1200, "R": 1300, "V": 1400, "Y": 1500, "U": 1600, "Z": 1700, "a": 2900, "b": 3000}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "O": 800, "H": 900, "D": 1000, "K": 1100, "J": 1200, "R": 1300, "V": 1400, "Y": 1500, "U": 1600, "Z": 1700, "a": 2900, "b": 3000, "x": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_fx3_native.py, the firmware's own fit)
 # Libraries this kit published before and no longer runs. With PINS they are the files a run may delete from the camera's service partition

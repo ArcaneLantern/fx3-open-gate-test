@@ -187,6 +187,27 @@
     "ddxbase-putback"
    ],
    "text": "Put ddxbase_fx3_v1 back to stock (b17 commit word restored first, then a17 cave zeroed)."
+  },
+  {
+   "name": "3:2 XML sidecar + AVC level check (read-only)",
+   "args": [
+    "xml3x2-check"
+   ],
+   "text": "READ-ONLY check (x36) for xml3x2_fx3_v1: inspects all 7 guards and 8 sites in libmpr.so. Zero writes."
+  },
+  {
+   "name": "3:2 XML sidecar + AVC level apply (xml3x2, offline-emulated)",
+   "args": [
+    "xml3x2"
+   ],
+   "text": "OPTIONAL (OFFLINE-EMULATED ONLY, NOT YET RUN ON A PHYSICAL FX3 / FX3A): xml3x2_fx3_v1 scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (x36 check, x37 cave/level/hook). Fixes M01.XML VideoLayout (real 3840x2560 / 4224x2816, omits bogus 16:9) and Long-GOP AVC avcC level for open gate only; stock 1080p/720p/16:9 untouched."
+  },
+  {
+   "name": "3:2 XML sidecar + AVC level putback (xml3x2)",
+   "args": [
+    "xml3x2-putback"
+   ],
+   "text": "Put xml3x2_fx3_v1 back to stock (x38 restores hook first, then AVC level and cave)."
   }
  ],
  "choices": [],
@@ -238,6 +259,14 @@
    ],
    "default": false,
    "text": "Combine ddxbase_fx3_v1 (b15/a16/b16 apply, b17/a17 put back) with an open-gate apply/put back. Offline-emulated only; NOT yet run on a physical FX3 / FX3A."
+  },
+  {
+   "name": "Scoped 3:2 XML sidecar + AVC level fix (xml3x2, offline-emulated)",
+   "args": [
+    "--xml3x2"
+   ],
+   "default": false,
+   "text": "Combine xml3x2_fx3_v1 (x36/x37 apply, x38 put back) with an open-gate apply/put back. Fixes M01.XML VideoLayout and Long-GOP AVC level for open gate only. Offline-emulated only; NOT yet run on a physical FX3 / FX3A."
   }
  ],
  "extra": [
@@ -248,7 +277,8 @@
   "--nrv-off",
   "--nrs-off",
   "--lim28-off",
-  "--ddxbase"
+  "--ddxbase",
+  "--xml3x2"
  ],
  "modes": [
   {
