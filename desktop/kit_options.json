@@ -187,6 +187,20 @@
     "ddxbase-putback"
    ],
    "text": "Put ddxbase_fx3_v1 back to stock (b17 commit word restored first, then a17 cave zeroed)."
+  },
+  {
+   "name": "Card-speed check off (offline-emulated)",
+   "args": [
+    "cardspeed"
+   ],
+   "text": "OPTIONAL (OFFLINE-EMULATED ONLY, NOT YET RUN ON A PHYSICAL FX3 7.02): card-speed check off (cardspeed_off_fx3_v1: F18 check, F19 apply; 2 NOPs in libmpr.so). Port of the hardware-proven ZV-E1 (#32) / FX30 step. Targets FX3 7.02 (FX3A 2.02 is cleanly refused). If a card cannot keep up, recording stops and the clip can be lost."
+  },
+  {
+   "name": "Put back the card-speed step",
+   "args": [
+    "cardspeed-putback"
+   ],
+   "text": "Put the two libmpr.so card-speed instructions back to stock (F20)."
   }
  ],
  "choices": [],

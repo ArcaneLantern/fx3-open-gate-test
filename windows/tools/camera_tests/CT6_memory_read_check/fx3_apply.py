@@ -107,6 +107,8 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          "realrows": ("H5", "L16", "L19"), "realrows-putback": ("L20", "L17", "H6"),
          # Open-gate dead/hot-pixel fix (ddxbase_fx3_v1; offline-emulated only, NOT yet run on a physical FX3 / FX3A)
          "ddxbase-check": ("b15",), "ddxbase": ("b15", "a16", "b16"), "ddxbase-putback": ("b17", "a17"),
+         # Card-speed check off (cardspeed_off_fx3_v1; offline-emulated only, NOT yet run on a physical FX3 7.02); independent of open-gate states, brings its own read-only check (F18)
+         "cardspeed-check": ("F18",), "cardspeed": ("F18", "F19"), "cardspeed-putback": ("F20",),
          "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
@@ -290,8 +292,8 @@ def check_ready(facts):
 
 def one_session_plan(steps, applying):
     """The read-only check first for an apply (nothing is written unless it says READY), then the steps.
-    Steps that start with their own read-only check (b15) skip the generic check so they can run on top of an applied open-gate state."""
-    return (("check",) if applying and steps[0] != "b15" else ()) + tuple(steps)
+    Steps that start with their own read-only check (b15, F18) skip the generic check so they can run on top of an applied open-gate state."""
+    return (("check",) if applying and steps[0] not in ("b15", "F18") else ()) + tuple(steps)
 
 
 def kit_adapter(plan):
@@ -415,8 +417,8 @@ def main():
     if a.ddxbase and not state:
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
-    if any_nr and a.what == "ddxbase-check":
-        raise SystemExit("ddxbase-check is read-only; NR flags apply to write forms only. Nothing was sent.")
+    if any_nr and a.what in ("ddxbase-check", "cardspeed-check"):
+        raise SystemExit("%s is read-only; NR flags apply to write forms only. Nothing was sent." % a.what)
     if a.no_meta:
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
@@ -429,7 +431,7 @@ def main():
     with_si = not a.no_si and a.what in SI_STATES    # XAVC S-I 4K: last on apply (a refusal there leaves the other steps applied), first on put back
     if with_si:
         steps = steps + ("I19",) if a.what in APPLIES else ("I20",) + steps
-    applying = a.what in APPLIES or a.what in ("screen", "playback", "nr-off", "ddxbase")
+    applying = a.what in APPLIES or a.what in ("screen", "playback", "nr-off", "ddxbase", "cardspeed")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.what in NR_STATES:
@@ -479,6 +481,8 @@ def main():
     say()
     if a.what == "ddxbase-check":
         say("This is READ-ONLY (zero memory writes): it checks all 4 guards, 39 cave words and 1 commit word of ddxbase_fx3_v1.")
+    elif a.what == "cardspeed-check":
+        say("This is READ-ONLY (zero memory writes): it checks libmpr.so's ELF header, 636-byte guard range and both sites of cardspeed_off_fx3_v1.")
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
     if a.what in DDX_STATES or a.ddxbase:
@@ -503,6 +507,11 @@ def main():
         say("This test RAN on an NTSC FX3 (issue 11: records, plays, live view right). Only its first step (H5) differs from the default state.")
     elif a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
+    elif a.what in ("cardspeed", "cardspeed-putback"):
+        say("CARD-SPEED CHECK OFF (cardspeed_off_fx3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON A PHYSICAL FX3 7.02.")
+        say("  Port of the hardware-proven ZV-E1 (#32) / FX30 card-speed step; targets FX3 7.02 libmpr.so (FX3A 2.02 is cleanly refused with nothing written).")
+        say("  Two stores in libmpr.so RateCheck::GetMediaTransferRateInh (0x103dc8, 0x103e68) become NOPs; a setting missing from Sony's tables is still refused (0x400).")
+        say("  Risk: if a card cannot keep up, recording stops and the clip can be lost. Put back with cardspeed-putback or a 10-second cold boot.")
     elif a.what in DDX_STATES:
         pass
     elif applying:
