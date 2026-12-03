@@ -1,0 +1,30 @@
+{
+ "design": "ddxbase_fx3_commit_v1",
+ "build": "fx3_702",
+ "camera": "ILME-FX3 (7.02) / ILME-FX3A (2.02)",
+ "kind": "ram_words",
+ "title": "Open-gate dead/hot-pixel fix (ddxbase) step 2: single atomic commit word",
+ "verification_status": "Offline-emulated only (ARM32 Thumb-2 cpapp-b.bin + AArch64 helper ELFs in Unicorn); NOT yet run on a physical FX3 or FX3A. Same IMX510 mechanism hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#34).",
+ "artifact_sha256": "c90d00d807874a5309dc1b65b203287e83608ceee513cc57b53409333fb6bcba",
+ "sites": [
+  {
+   "ram_address": "0x79655c",
+   "old": "fff7f6fa",
+   "new": "34f3f0bc",
+   "what": "COMMIT: b.w 0xacaf40"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x79654c",
+   "bytes": "404620f79ffdfff787f941465a462b46",
+   "what": "16-byte stock code guard bracketing atomic commit site"
+  },
+  {
+   "ram_address": "0x796560",
+   "bytes": "0fb0bde8000ff0bdf0b503af4df8048d",
+   "what": "16-byte stock code guard bracketing atomic commit site"
+  }
+ ],
+ "restore": "put back commit word first (b17), then zero cave (a17), or a cold boot (battery out for 10 seconds)"
+}

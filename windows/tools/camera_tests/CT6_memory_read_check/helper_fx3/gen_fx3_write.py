@@ -33,14 +33,32 @@ addresses. The same kinds of check are made below with this build's.
 """
 import hashlib
 import json
+import os
 import struct
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "helper"
 ROOT = HERE.parents[2]
-EX = ROOT / "work/extracted/fx3_702/0700_part_image/dev"
+EX = Path(os.environ.get("FX3_FW_DIR") or (ROOT / "work/extracted/fx3_702/0700_part_image/dev"))
 DES = ROOT / "modding/designs"
+
+
+def fw_bytes(rel):
+    p = EX / rel
+    if p.is_file():
+        return p.read_bytes()
+    parts = Path(rel).parts
+    if len(parts) >= 2:
+        alt = EX / (parts[0] + "_unpacked") / Path(*parts[1:])
+        if alt.is_file():
+            return alt.read_bytes()
+    return (EX / Path(rel).name).read_bytes()
+
+
+def write_utf8_lf(path, text):
+    with open(path, "w", encoding="utf8", newline="\n") as fh:
+        fh.write(text)
 BASE = 0x108000
 IMAGE_END = 0x108000 + 15980568
 DATA_LO = 0xAEA000                                    # the FX3's constant data starts near 0xaea720 (the A7S III's 0xb11000 page)
@@ -159,7 +177,10 @@ WORD_REGIONS = {"outsz2560_fx3_v1": ((SIZE_TABLE,), ()),
                 "nrvoff_fx3_v1": (((0x1435CE0, 0x1435CE4),), ((0x408600, 0x408618), (0x1435CDC, 0x1435CE8))),
                 "nrsoff_fx3_v1": (((0x1A45770, 0x1A45774),), ((0x8014A4, 0x8014B4), (0x801674, 0x801684), (0x1A45774, 0x1A45778))),
                 "lim28off_fx3_v1": (((0x1A45770, 0x1A45774),), ((0x8014A4, 0x8014B4), (0x801674, 0x801684), (0x1A45774, 0x1A45778))),
-                "nrslim28off_fx3_v1": (((0x1A45770, 0x1A45774),), ((0x8014A4, 0x8014B4), (0x801674, 0x801684), (0x1A45774, 0x1A45778)))}
+                "nrslim28off_fx3_v1": (((0x1A45770, 0x1A45774),), ((0x8014A4, 0x8014B4), (0x801674, 0x801684), (0x1A45774, 0x1A45778))),
+                # Open-gate dead/hot-pixel fix (ddxbase_fx3_v1: cave in dead-zero .text tail + single atomic commit word)
+                "ddxbase_fx3_cave_v1": (((0xACAF40, 0xACAFDC),), ((0xACAF30, 0xACAF40), (0xACAFDC, 0xACAFEC))),
+                "ddxbase_fx3_commit_v1": (((0x79655C, 0x796560),), ((0x79654C, 0x79655C), (0x796560, 0x796570)))}
 
 
 def words_header(name="outsz2560_fx3_v1"):
@@ -173,14 +194,14 @@ def words_header(name="outsz2560_fx3_v1"):
     assert sites and all(len(o) == len(n) == 4 and o != n and a % 4 == 0 and inside(a, 4) for a, o, n in sites)
     assert guards and all(0 < len(b) <= 16 and within(a, len(b), site_regions + guard_only) for a, b in guards)
     if "artifact_sha256" in d:                           # a design of words inside the loaded image (or zero-init BSS): every byte matches
-        image = (EX / "nflasha8/cpapp-b.bin").read_bytes()
+        image = fw_bytes("nflasha8/cpapp-b.bin")
         assert d["artifact_sha256"] == hashlib.sha256(image).hexdigest()
         for a, o, _ in sites:
             assert (image[a - BASE:a - BASE + 4] == o) if a < IMAGE_END else (o == b"\0" * 4)
         for a, b in guards:
             assert (image[a - BASE:a - BASE + len(b)] == b) if a < IMAGE_END else (b == b"\0" * len(b))
     if "dmmcfg_sha256" in d:                             # a design of words in the run-time copy of DmmCfg.bin: every byte is the file's
-        cfg = (EX / "nflasha8/DmmCfg.bin").read_bytes()
+        cfg = fw_bytes("nflasha8/DmmCfg.bin")
         assert d["dmmcfg_sha256"] == hashlib.sha256(cfg).hexdigest() and "artifact_sha256" not in d
         for a, old, e in [(a, o, s) for (a, o, _), s in zip(sites, d["sites"])] + [(a, b, g) for (a, b), g in zip(guards, d["guards"])]:
             f = int(e["file_offset"], 16)
@@ -197,8 +218,38 @@ def words_header(name="outsz2560_fx3_v1"):
             "struct ram_guard { u32 address; u32 len; u8 bytes[16]; };", "static const struct ram_guard ram_guards[] = {"]
     out += ["    { 0x%x, %d, { %s } }," % (a, len(b), hx(b.ljust(16, b"\0"))) for a, b in guards]
     out += ["};"]
-    (OUT / f"expected_words_{name}.h").write_text("\n".join(out) + "\n", encoding="utf8", newline="\n")
+    write_utf8_lf(OUT / f"expected_words_{name}.h", "\n".join(out) + "\n")
     return len(sites), len(guards)
+
+
+def ddxbase_check_header(cave_name="ddxbase_fx3_cave_v1", commit_name="ddxbase_fx3_commit_v1", out_name="expected_ddxbase_check_fx3_v1.h"):
+    """Read-only check table combining all guards and sites of the two ddxbase steps (b15)."""
+    image = fw_bytes("nflasha8/cpapp-b.bin")
+    sha = hashlib.sha256(image).hexdigest()
+    words, guards = [], []
+    for name in (cave_name, commit_name):
+        d = json.loads((DES / f"{name}.json").read_text(encoding="utf8"))
+        assert d["kind"] == "ram_words" and d["artifact_sha256"] == sha
+        for s in d["sites"]:
+            a, o, n = int(s["ram_address"], 16), bytes.fromhex(s["old"]), bytes.fromhex(s["new"])
+            assert len(o) == len(n) == 4 and o != n and a % 4 == 0 and image[a - BASE:a - BASE + 4] == o
+            words.append((a, o, n, s.get("what", "")))
+        for g in d["guards"]:
+            a, b = int(g["ram_address"], 16), bytes.fromhex(g["bytes"])
+            assert 0 < len(b) <= 16 and image[a - BASE:a - BASE + len(b)] == b
+            guards.append((a, b))
+    out = [f"/* Generated by helper_fx3/gen_fx3_write.py from {cave_name}.json + {commit_name}.json (FX3 7.02). Do not edit. */",
+           f"/* Read-only check table (cpapp-b.bin {sha[:16]}): {len(words)} site(s), {len(guards)} guard(s). */",
+           "struct chk_word { u32 address; u8 stock[4]; u8 changed[4]; };",
+           "static const struct chk_word chk_words[] = {"]
+    out += ["    { 0x%x, { %s }, { %s } }," % (a, hx(o), hx(n)) for a, o, n, _ in words]
+    out += ["};",
+            "struct chk_guard { u32 address; u32 len; u8 bytes[16]; };",
+            "static const struct chk_guard chk_guards[] = {"]
+    out += ["    { 0x%x, %d, { %s } }," % (a, len(b), hx(b.ljust(16, b"\0"))) for a, b in guards]
+    out += ["};"]
+    write_utf8_lf(OUT / out_name, "\n".join(out) + "\n")
+    return len(words), len(guards)
 
 
 def mp_header(name="ogfile2560_hs_s_fx3_v1"):
@@ -342,3 +393,6 @@ if __name__ == "__main__":
         print("   mp header %s:" % n, mp_header(n))
     for n in ("nrvoff_fx3_v1", "nrsoff_fx3_v1", "lim28off_fx3_v1", "nrslim28off_fx3_v1"):
         print("   words header, NR %s:" % n, words_header(n))
+    for n in ("ddxbase_fx3_cave_v1", "ddxbase_fx3_commit_v1"):
+        print("   words header, ddxbase %s:" % n, words_header(n))
+    print("   check header, ddxbase:", ddxbase_check_header())
