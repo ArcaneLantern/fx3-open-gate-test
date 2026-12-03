@@ -107,7 +107,8 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          "realrows": ("H5", "L16", "L19"), "realrows-putback": ("L20", "L17", "H6"),
          # Open-gate dead/hot-pixel fix (ddxbase_fx3_v1; offline-emulated only, NOT yet run on a physical FX3 / FX3A)
          "ddxbase-check": ("b15",), "ddxbase": ("b15", "a16", "b16"), "ddxbase-putback": ("b17", "a17"),
-         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
+         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17"),
+         "sihevc": ("Q19",), "sihevc-putback": ("Q20",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 DDX_STATES = ("ddxbase-check", "ddxbase", "ddxbase-putback")
@@ -384,6 +385,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
     ap.add_argument("--no-screen", action="store_true", help="with apply or putback: without the screen step (S16 / S17)")
     ap.add_argument("--no-si", action="store_true", help="with apply or putback: without the XAVC S-I 4K step (I19 / I20)")
+    ap.add_argument("--sihevc", action="store_true", help="with apply, putback, realrows or realrows-putback: HEVC All-Intra XAVC S-I 4K (Q19/Q20, replaces AVC I19/I20; offline-emulated only)")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, and the whole run as ONE simulated session; nothing is sent")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug in between "
                                                           "(and the newest saved check_readonly must say READY first)")
@@ -406,6 +408,10 @@ def main():
         raise SystemExit("--no-screen goes with the apply or the put back of a state. Nothing was sent.")
     if a.no_si and a.what not in SI_STATES:
         raise SystemExit("--no-si goes with apply, putback, realrows or realrows-putback (the 4224x2816 state has no XAVC S-I step). Nothing was sent.")
+    if a.sihevc and a.what not in SI_STATES:
+        raise SystemExit("--sihevc goes with apply, putback, realrows or realrows-putback (or use standalone sihevc / sihevc-putback). Nothing was sent.")
+    if a.sihevc and a.no_si:
+        raise SystemExit("--sihevc and --no-si say opposite things. Nothing was sent.")
     if a.no_meta and a.what not in APPLIES:
         raise SystemExit("--no-meta goes with apply, apply4224 or realrows (the put back L20 / K20 puts back either encoder step). Nothing was sent.")
     if a.rate300 and (a.what not in ("apply4224", "putback4224") or a.no_meta):
@@ -428,8 +434,11 @@ def main():
         steps = steps + STEPS["screen"] if a.what in APPLIES else STEPS["screen-putback"] + steps
     with_si = not a.no_si and a.what in SI_STATES    # XAVC S-I 4K: last on apply (a refusal there leaves the other steps applied), first on put back
     if with_si:
-        steps = steps + ("I19",) if a.what in APPLIES else ("I20",) + steps
-    applying = a.what in APPLIES or a.what in ("screen", "playback", "nr-off", "ddxbase")
+        if a.sihevc:
+            steps = steps + ("Q19",) if a.what in APPLIES else ("Q20",) + steps
+        else:
+            steps = steps + ("I19",) if a.what in APPLIES else ("I20",) + steps
+    applying = a.what in APPLIES or a.what in ("screen", "playback", "nr-off", "ddxbase", "sihevc")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.what in NR_STATES:
@@ -505,6 +514,10 @@ def main():
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
     elif a.what in DDX_STATES:
         pass
+    elif a.what == "sihevc":
+        say("HEVC All-Intra XAVC S-I 4K (Q19, ogfilesih2560_fx3_v1): offline-emulated only, NOT YET RUN ON PHYSICAL FX3 / FX3A HARDWARE")
+        say("  (port of hardware-proven ZV-E1 PR #36). Replaces AVC XAVC S-I (I19): if I19 is already applied, Q19 refuses with 0 writes.")
+        say("  Stack on top of 3840x2560 open gate applied with --no-si (L19), or use `fx3_apply.py apply --sihevc`.")
     elif applying:
         say("The first kit ran on an FX3 (2026-11-24): open gate recorded and the screen showed 3:2. New since then and not run yet: step L19")
         say("  also makes the MP4 headers say 3840x2560 (use --no-meta for the first kit's encoder step), and since 2026-11-26 the open gate")
@@ -598,7 +611,10 @@ def main():
         else:
             say("Open gate at 24p and at 30p (NTSC) / 25p (PAL): change the frame rate in the menu; no new apply is needed. 30p is new: please")
             say("  report a 30p clip (MediaInfo: size, frame rate) and whether the picture is the whole sensor, like 24p.")
-        if with_si:
+        if with_si and a.sihevc:
+            say("HEVC All-Intra XAVC S-I 4K (Q19, offline-emulated only, NOT yet run on physical FX3 / FX3A hardware): XAVC S-I 4K")
+            say("  at 23.98p, 25p and 29.97p now records HEVC 4:2:2 10-bit All-Intra (hvc1, 3840x2560, ~300 Mbps). Set Proxy Recording Off.")
+        elif with_si:
             say("XAVC S-I 4K (new, not run yet): it should now record 3840x2560 too, at the menu's bit rate (the same bits for a bigger")
             say("  picture). Set Proxy Recording Off; use a fast card (V90 SD or CFexpress). Do not choose S-I 50p or 60p while it is applied: they")
             say("  will not record. Please report the S-I clip's size, codec and bit rate (MediaInfo), and a control clip in XAVC HS 4K.")

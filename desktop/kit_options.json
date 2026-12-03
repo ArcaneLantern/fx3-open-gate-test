@@ -187,6 +187,20 @@
     "ddxbase-putback"
    ],
    "text": "Put ddxbase_fx3_v1 back to stock (b17 commit word restored first, then a17 cave zeroed)."
+  },
+  {
+   "name": "HEVC All-Intra XAVC S-I 4K apply (emulated, not run)",
+   "args": [
+    "sihevc"
+   ],
+   "text": "Turn XAVC S-I 4K (23.98p, 25p, 29.97p) into HEVC 4:2:2 10-bit All-Intra at 3840x2560 (Q19, 44 data sites, 0 code sites; offline-emulated only, NOT yet run on physical FX3 / FX3A hardware; port of hardware-proven ZV-E1 PR #36). Replaces AVC I19; stack after apply --no-si."
+  },
+  {
+   "name": "HEVC All-Intra XAVC S-I 4K putback",
+   "args": [
+    "sihevc-putback"
+   ],
+   "text": "Put HEVC All-Intra XAVC S-I 4K (Q20) back to stock."
   }
  ],
  "choices": [],
@@ -238,11 +252,20 @@
    ],
    "default": false,
    "text": "Combine ddxbase_fx3_v1 (b15/a16/b16 apply, b17/a17 put back) with an open-gate apply/put back. Offline-emulated only; NOT yet run on a physical FX3 / FX3A."
+  },
+  {
+   "name": "HEVC All-Intra XAVC S-I 4K (replaces AVC S-I)",
+   "args": [
+    "--sihevc"
+   ],
+   "default": false,
+   "text": "With apply, putback, realrows or realrows-putback: use HEVC 4:2:2 10-bit All-Intra XAVC S-I 4K (Q19/Q20; offline-emulated only, NOT yet run on physical FX3 / FX3A hardware) instead of AVC I19/I20."
   }
  ],
  "extra": [
   "--no-screen",
   "--no-si",
+  "--sihevc",
   "--no-meta",
   "--nr-off",
   "--nrv-off",
