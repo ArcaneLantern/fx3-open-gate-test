@@ -57,6 +57,8 @@
 | `playback_fix_putback.cmd` | Puts the playback step back | Yes: memory only |
 | `ddxbase_apply.cmd` | **Optional, offline-emulated only (NOT yet run on a physical FX3 / FX3A).** Open-gate dead/hot-pixel fix (`ddxbase_fx3_v1`: `b15` check, `a16` cave, `b16` commit word). Can also be combined via `--ddxbase` | **Yes: memory only** |
 | `ddxbase_putback.cmd` | Puts `ddxbase_fx3_v1` back (`b17` commit word first, then `a17` cave zeroed) | Yes: memory only |
+| `cardspeed_apply.cmd` | **Optional, offline-emulated only (NOT yet run on a physical FX3 7.02).** Turns off the movie card-speed check (`cardspeed_off_fx3_v1`: `F18` check, `F19` apply; 2 NOPs in `libmpr.so`, ported from hardware-proven ZV-E1 `#32` / FX30; `contrib/fx3/cardspeed`). Independent of open-gate states; targets FX3 7.02 (FX3A 2.02 is cleanly refused). If a card cannot keep up, recording stops and the clip can be lost | **Yes: memory only** |
+| `cardspeed_putback.cmd` | Puts the two `libmpr.so` card-speed instructions back (`F20`) | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or to its settings.
 
