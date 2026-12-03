@@ -139,9 +139,12 @@ WRITE_STEPS = {
     "a17": ("libJit_fx3_a17.so", "aba04d0b63625843460022289353550cd9c579d859791c8a3b0746db9f490178", "put back ddxbase_fx3_v1 step 2 (zero 39 cave words at 0xacaf40..0xacafdc)"),
     "b16": ("libJit_fx3_b16.so", "f891244c302d1003644e9ad396272cf0cd3bccf57e9f6e8ae65287962c591476", "apply ddxbase_fx3_v1 step 2 (1 single atomic commit word at 0x79655c)"),
     "b17": ("libJit_fx3_b17.so", "ed58d100b977e0eca7bb09368be867f3f1c21ffd40844fd9a1a74260215d65b2", "put back ddxbase_fx3_v1 step 1 (1 single atomic commit word at 0x79655c back to stock)"),
+    # Higher bitrates 200/300 Mbps for 4K Long-GOP (hbr_fx3_v1 / og_highbitrate_fx3_v1; offline-emulated only, NOT yet run on physical FX3 / FX3A hardware; port of hardware-proven ZV-E1 PR #38)
+    "E19": ("libJit_fx3_E19.so", "e251777bf2c8716272a23d5da3ae8f787f226be0386e261f7194729170f6faa7", "apply higher bitrates hbr_fx3_v1 (200/300 Mbps for 40 4K Long-GOP profiles, 23.98p/25p/29.97p: 160 av-cam.bin data sites, 0 code sites; offline-emulated only)"),
+    "E20": ("libJit_fx3_E20.so", "76fe106d2487429cae09a69641f8a680d1466f8a56769fcd7171b24a7c0862e0", "put back higher bitrates hbr_fx3_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "O": 800, "H": 900, "D": 1000, "K": 1100, "J": 1200, "R": 1300, "V": 1400, "Y": 1500, "U": 1600, "Z": 1700, "a": 2900, "b": 3000}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "O": 800, "H": 900, "D": 1000, "K": 1100, "J": 1200, "R": 1300, "V": 1400, "Y": 1500, "U": 1600, "Z": 1700, "E": 1900, "a": 2900, "b": 3000}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_fx3_native.py, the firmware's own fit)
 # Libraries this kit published before and no longer runs. With PINS they are the files a run may delete from the camera's service partition
