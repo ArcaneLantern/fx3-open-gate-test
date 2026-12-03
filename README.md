@@ -57,6 +57,8 @@
 | `playback_fix_putback.cmd` | Puts the playback step back | Yes: memory only |
 | `ddxbase_apply.cmd` | **Optional, offline-emulated only (NOT yet run on a physical FX3 / FX3A).** Open-gate dead/hot-pixel fix (`ddxbase_fx3_v1`: `b15` check, `a16` cave, `b16` commit word). Can also be combined via `--ddxbase` | **Yes: memory only** |
 | `ddxbase_putback.cmd` | Puts `ddxbase_fx3_v1` back (`b17` commit word first, then `a17` cave zeroed) | Yes: memory only |
+| `sihevc_apply.cmd` | **Optional, offline-emulated only (NOT yet run on physical FX3 / FX3A hardware).** Turns XAVC S-I 4K (23.98p, 25p, 29.97p) into HEVC 4:2:2 10-bit All-Intra at 3840 × 2560 (`Q19`, 44 data sites, 0 code sites; port of hardware-proven ZV-E1 PR #36). Replaces AVC `I19`; stack after `open_gate_apply_no_si.cmd` or pass `--sihevc` to `fx3_apply.py apply` | **Yes: memory only** |
+| `sihevc_putback.cmd` | Puts HEVC All-Intra XAVC S-I 4K (`Q20`) back to stock | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or to its settings.
 
