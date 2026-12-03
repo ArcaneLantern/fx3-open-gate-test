@@ -45,10 +45,10 @@ done
 for L in 16 17; do
   "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_lcd32dsq_fx3_v1.h"' readcheck.c "$SEN" -o "$H/libJit_fx3_S$L.so"
 done
-# Levels 29/30 (2026-11-25): the playback decoder in the A7 IV's form (avdec8k_fx3_v1): four code words and one data word of av-cam.bin, with
-# the instruction-cache handling of readcheck.c levels 29 and 30. An optional step of its own (P29 apply, P30 put back).
+# Levels 29/30: in-camera 3:2 playback fix (avdec32_fx3_v2: 14 code words across 7 pages + 1 data word of av-cam.bin, including
+# native 3:2 get_aspect_ratio fix for 3840x2560), with the instruction-cache handling of readcheck.c levels 29 and 30. Optional (P29 / P30).
 for L in 29 30; do
-  "${CC[@]}" -DLEVEL=$L '-DAD_H="expected_ad_avdec32_fx3_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_fx3_P$L.so"
+  "${CC[@]}" -DLEVEL=$L '-DAD_H="expected_ad_avdec32_fx3_v2.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_fx3_P$L.so"
 done
 # I19/I20 (2026-11-25): the same levels 19/20 with ogfilesi2560_fx3_v1, XAVC S-I 4K at 3840x2560 (the A7 IV's ogfilesi2560_v1 at the FX3's tables).
 # One more step of the apply, after the others; its sites are none of L19's.

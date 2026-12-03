@@ -2882,9 +2882,9 @@ static void level29(void)
     u32 n_todo = 0;
     for (u32 p = 0; p < AD_NPAGES; p++) if (!ad_pass1_code(p, (const volatile u8 *)cmap[p], (int)fd, &n_todo)) goto cleanup;
     if (!ad_pass1_data((const volatile u8 *)d, (int)fd, &n_todo)) goto cleanup;
-    puts_("checks passed: all 6 code pages + data guards match FX3 7.02\n");
+    puts_("checks passed: all "); putnum((i64)AD_NPAGES); puts_(" code pages + data guards match FX3 7.02\n");
     for (u32 p = 0; p < AD_NPAGES; p++) ad_sync_page((const volatile u8 *)cmap[p], p);
-    puts_("cache maintenance probe passed on all 6 code pages\n");
+    puts_("cache maintenance probe passed on all "); putnum((i64)AD_NPAGES); puts_(" code pages\n");
     if (!n_todo) { puts_("NOTHING TO DO: every site already holds the target bytes (" AD_VERB ")\n"); goto cleanup; }
     int ok = 1;
 #if LEVEL == 29

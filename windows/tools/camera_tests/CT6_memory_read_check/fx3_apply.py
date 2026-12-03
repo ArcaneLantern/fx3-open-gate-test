@@ -40,12 +40,12 @@ full-height read-out takes about 26 ms a frame. --only-24p applies the earlier s
   putback  the reverse: I20, S17, L20, L17, L6 (--no-screen / --no-si leave out theirs). A cold boot (battery out for 10 seconds) also
            undoes everything.
   screen / screen-putback   only the screen step (S16) or its put back (S17).
-  playback / playback-putback   only the playback step (P29) or its put back (P30), 2026-11-25, NOT RUN ON ANY CAMERA. FX3 7.02 opens
-           every playback decoder at 4096x2160, so a 3840x2560 clip does not play ("Unable to display"). P29 makes it open the A7 IV's
-           7690x4320 channel with its memory (avdec8k_fx3_v1), which the A7 IV uses for the same clips. It changes four instructions of
-           av-cam.bin (kernel code) and one table word; the library refuses unless the processors' caches can be made to fetch the new
-           instructions, and writes in an order that leaves no state between its writes worse than stock. Independent of the open-gate
-           steps (before or after them); apply and putback do not include it; a cold boot removes it.
+  playback / playback-putback   only the playback step (P29) or its put back (P30). FX3 7.02 / FX3A 2.02 opens every playback decoder at
+           4096x2160, so a 3840x2560 clip does not play ("Unable to display"), and get_aspect_ratio returns 6 (unsupported) for 2560 rows.
+           P29 applies avdec32_fx3_v2 (8K decode channel + 10-bit 5/4 EBC YC output in 4K pools + native 3:2 aspect code 1 for 3840x2560:
+           14 code words across 7 pages and 1 table word of av-cam.bin). The library refuses unless the processors' caches can be made to
+           fetch the new instructions, and writes code before data on apply (reverse on put back). Independent of the open-gate steps;
+           apply and putback do not include it; a cold boot removes it.
 
 There is no preview-key routine in this kit (the A7S III kit's C3 step): the FX3's own De-Squeeze Display (MENU > Setup >
 Display Option > De-Squeeze Display: 1.3x, 1.5x, 1.6x, 2.0x) is kept, and S16 sets its ratios for the 3:2 picture.

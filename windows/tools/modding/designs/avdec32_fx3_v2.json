@@ -1,0 +1,177 @@
+{
+ "design": "avdec32_fx3_v2",
+ "build": "fx3_702",
+ "camera": "ILME-FX3 (FX3, firmware 7.02) and ILME-FX3A (FX3A, firmware 2.02; byte-identical av-cam.bin)",
+ "kind": "avcam_code_data_multipage",
+ "title": "In-camera playback of 3840 x 2560 10-bit clips at native 3:2 aspect ratio: P29 8K decode channel + 10-bit 5/4 EBC YC output in 4K 0x369/0x488 pools + get_aspect_ratio 3840x2560 -> 1 (3:2)",
+ "status": "avdec32_fx3_v1 verified on physical ILME-FX3 7.02 and ILME-FX3A 2.02; added 3-word get_aspect_ratio fix on page 0x23f000 verified in Unicorn emulation (not yet tested on physical camera).",
+ "artifact": "av-cam.bin",
+ "artifact_sha256": "0cb7e03a59b4ec3d7633664ab0f7a9477892d1aaf442b9db83a7e9a62a49bdaf",
+ "kernel_va_base": "0xffffffc001000000",
+ "avcam_phys": "0x401000000",
+ "code_pages": [
+  "0x1c6000",
+  "0x218000",
+  "0x21a000",
+  "0x238000",
+  "0x23b000",
+  "0x23d000",
+  "0x23f000"
+ ],
+ "code_sites": [
+  {
+   "file_off": "0x1c6628",
+   "kernel_address": "0xffffffc0011c6628",
+   "old": "49515911",
+   "new": "49015e11",
+   "asm_old": "add w9, w10, #1620, lsl #12",
+   "asm_new": "add w9, w10, #1920, lsl #12",
+   "what": "vdt_flow_pcie_read_image.cpp: raise 4K->8K YC cutoff from 4096*2160 to 10,076,160 so 3840x2560 uses 0x488 (7 units x 13.27 MB) instead of starved 0x489 (2 units)"
+  },
+  {
+   "file_off": "0x218ab4",
+   "kernel_address": "0xffffffc001218ab4",
+   "old": "a28f8052",
+   "new": "828f8052",
+   "asm_old": "mov w2, #0x47d",
+   "asm_new": "mov w2, #0x47c",
+   "what": "P29 alloc1 id: 0x47d (4K) -> 0x47c (8K decode memory, 536.2 MB in 0x6c4)"
+  },
+  {
+   "file_off": "0x218ac0",
+   "kernel_address": "0xffffffc001218ac0",
+   "old": "b48f8052",
+   "new": "948f8052",
+   "asm_old": "mov w20, #0x47d",
+   "asm_new": "mov w20, #0x47c",
+   "what": "P29 alloc1 failure log copy"
+  },
+  {
+   "file_off": "0x218b30",
+   "kernel_address": "0xffffffc001218b30",
+   "old": "e28f8052",
+   "new": "c28f8052",
+   "asm_old": "mov w2, #0x47f",
+   "asm_new": "mov w2, #0x47e",
+   "what": "P29 alloc2 id: 0x47f (4K) -> 0x47e (8K ES memory, 135.0 MB in 0x6dd)"
+  },
+  {
+   "file_off": "0x218b3c",
+   "kernel_address": "0xffffffc001218b3c",
+   "old": "f58f8052",
+   "new": "d58f8052",
+   "asm_old": "mov w21, #0x47f",
+   "asm_new": "mov w21, #0x47e",
+   "what": "P29 alloc2 failure log copy"
+  },
+  {
+   "file_off": "0x21a2c8",
+   "kernel_address": "0xffffffc00121a2c8",
+   "old": "e80b1f32",
+   "new": "a8018052",
+   "asm_old": "orr w8, wzr, #0xe",
+   "asm_new": "mov w8, #0xd",
+   "what": "imola_common_api_dec_handler.cpp: 10-bit OutputFormat 14 (6/4 = 14.06 MB) -> 13 (5/4 EBC = 12.29 MB <= 13.27 MB 0x369/0x488); 8-bit OutputFormat 10 untouched"
+  },
+  {
+   "file_off": "0x2381a0",
+   "kernel_address": "0xffffffc0012381a0",
+   "old": "e9525911",
+   "new": "e9025e11",
+   "asm_old": "add w9, w23, #1620, lsl #12",
+   "asm_new": "add w9, w23, #1920, lsl #12",
+   "what": "imola_dec_state.cpp extent query: raise 4K->8K cutoff from 8,847,361 to 10,076,161 so 3840x2560 uses 0x369 (12 units) instead of starved 0x498 (1 Main + 2 Coproc)"
+  },
+  {
+   "file_off": "0x238264",
+   "kernel_address": "0xffffffc001238264",
+   "old": "e9525911",
+   "new": "e9025e11",
+   "asm_old": "add w9, w23, #1620, lsl #12",
+   "asm_new": "add w9, w23, #1920, lsl #12",
+   "what": "imola_dec_state.cpp extent log: matching 4K->8K cutoff -> 10,076,161"
+  },
+  {
+   "file_off": "0x2385ec",
+   "kernel_address": "0xffffffc0012385ec",
+   "old": "4a515911",
+   "new": "4a015e11",
+   "asm_old": "add w10, w10, #1620, lsl #12",
+   "asm_new": "add w10, w10, #1920, lsl #12",
+   "what": "imola_dec_state.cpp yc_unit_type helper: matching 4K->8K cutoff -> 10,076,161"
+  },
+  {
+   "file_off": "0x23bad0",
+   "kernel_address": "0xffffffc00123bad0",
+   "old": "09535911",
+   "new": "09035e11",
+   "asm_old": "add w9, w24, #1620, lsl #12",
+   "asm_new": "add w9, w24, #1920, lsl #12",
+   "what": "imola_dec_state.cpp live yc_unit_type: matching 4K->8K cutoff -> 10,076,161 (0x369, max_bufs=15)"
+  },
+  {
+   "file_off": "0x23d878",
+   "kernel_address": "0xffffffc00123d878",
+   "old": "e00317aa",
+   "new": "17000014",
+   "asm_old": "mov x0, x23",
+   "asm_new": "b 0x23d8d4",
+   "what": "imola_dec_state.cpp PLAY_PROPERTY_NOTIFY: 10-bit sets ycCompress = 5 (5/4) matching OutputFormat 13; 8-bit stays ycCompress = 6"
+  },
+  {
+   "file_off": "0x23fbfc",
+   "kernel_address": "0xffffffc00123fbfc",
+   "old": "081c8252",
+   "new": "08408152",
+   "asm_old": "mov w8, #0x10e0",
+   "asm_new": "mov w8, #0xa00",
+   "what": "imola_dec_state::get_aspect_ratio (0x23fbcc): repurpose unused 4,320-row (8K) check to 2,560 rows (0x10e0 -> 0xa00)"
+  },
+  {
+   "file_off": "0x23fc0c",
+   "kernel_address": "0xffffffc00123fc0c",
+   "old": "e90f1732",
+   "new": "09e08152",
+   "asm_old": "mov w9, #0x1e00",
+   "asm_new": "mov w9, #0xf00",
+   "what": "imola_dec_state::get_aspect_ratio (0x23fbcc): repurpose 7,680-column check to 3,840 columns (0x1e00 -> 0xf00)"
+  },
+  {
+   "file_off": "0x23fc18",
+   "kernel_address": "0xffffffc00123fc18",
+   "old": "e9031f32",
+   "new": "29008052",
+   "asm_old": "mov w9, #2",
+   "asm_new": "mov w9, #1",
+   "what": "imola_dec_state::get_aspect_ratio (0x23fbcc): return native 3:2 aspect code 1 (was 2 = 16:9; stock returns 6 = unsupported) so VDF renders true 3:2 on 4:3 LCD and 16:9 HDMI independently of S16"
+  }
+ ],
+ "data_page": "0xbf8000",
+ "data_sites": [
+  {
+   "file_off": "0xbf8e70",
+   "kernel_address": "0xffffffc001bf8e70",
+   "old": "00107008",
+   "new": "0a1ee010",
+   "what": "decode size table row 0: 4096x2160 -> 7690x4320 (A7 IV row 3)"
+  }
+ ],
+ "data_guards": [
+  {
+   "file_off": "0xbf8e74",
+   "bytes": "010200000200000003000708"
+  },
+  {
+   "file_off": "0xbf8e80",
+   "bytes": "01000000001070080102000002000000"
+  },
+  {
+   "file_off": "0xbf8e90",
+   "bytes": "03000703010000008007400401020000"
+  },
+  {
+   "file_off": "0xbf8ea0",
+   "bytes": "020000000300070301000000"
+  }
+ ]
+}
