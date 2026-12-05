@@ -107,9 +107,12 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          "realrows": ("H5", "L16", "L19"), "realrows-putback": ("L20", "L17", "H6"),
          # Open-gate dead/hot-pixel fix (ddxbase_fx3_v1; offline-emulated only, NOT yet run on a physical FX3 / FX3A)
          "ddxbase-check": ("b15",), "ddxbase": ("b15", "a16", "b16"), "ddxbase-putback": ("b17", "a17"),
-         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
+         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17"),
+         # 4-Axis Anamorphic IBIS Roll Lock (ibisroll_fx3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
+IBISROLL_STATES = ("ibis-roll-lock", "ibis-roll-lock-putback")
 DDX_STATES = ("ddxbase-check", "ddxbase", "ddxbase-putback")
 SI_STATES = ("apply", "putback", "realrows", "realrows-putback")                                  # the states with the XAVC S-I step (3840x2560 output)
 FIT_4224 = fx3_run.FIT_4224
@@ -397,6 +400,7 @@ def main():
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
     ap.add_argument("--ddxbase", action="store_true", help="with an open-gate apply/putback: include ddxbase_fx3_v1 open-gate dead/hot-pixel fix (b15/a16/b16 apply, b17/a17 putback; offline-emulated only, NOT yet run on a physical FX3 / FX3A)")
+    ap.add_argument("--ibis-roll-lock", action="store_true", help="lock IBIS roll axis (4-axis stabilization: Pitch/Yaw/X/Y only, r16/r17) for anamorphic shooting; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
@@ -417,6 +421,8 @@ def main():
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
     if any_nr and a.what == "ddxbase-check":
         raise SystemExit("ddxbase-check is read-only; NR flags apply to write forms only. Nothing was sent.")
+    if a.ibis_roll_lock and a.what == "ddxbase-check":
+        raise SystemExit("ddxbase-check is read-only; --ibis-roll-lock applies to write forms only. Nothing was sent.")
     if a.no_meta:
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
@@ -429,7 +435,7 @@ def main():
     with_si = not a.no_si and a.what in SI_STATES    # XAVC S-I 4K: last on apply (a refusal there leaves the other steps applied), first on put back
     if with_si:
         steps = steps + ("I19",) if a.what in APPLIES else ("I20",) + steps
-    applying = a.what in APPLIES or a.what in ("screen", "playback", "nr-off", "ddxbase")
+    applying = a.what in APPLIES or a.what in ("screen", "playback", "nr-off", "ddxbase", "ibis-roll-lock")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.what in NR_STATES:
@@ -437,6 +443,8 @@ def main():
     elif any_nr:
         extra_nr = nr_steps(applying, a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=False)
         steps = steps + extra_nr if applying else extra_nr + steps
+    if a.ibis_roll_lock and a.what not in IBISROLL_STATES:
+        steps = steps + ("r16",) if applying else ("r17",) + steps
     closing = a.what in APPLIES or a.what == "screen"  # the closing read-only session in Movie: only after the open-gate or screen steps
     new_state = a.what in ("apply4224", "realrows")
     for k in steps:                                  # every library must be the pinned one before anything starts
@@ -503,6 +511,8 @@ def main():
         say("This test RAN on an NTSC FX3 (issue 11: records, plays, live view right). Only its first step (H5) differs from the default state.")
     elif a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
+    elif a.what in IBISROLL_STATES:
+        say("4-Axis Anamorphic IBIS Roll Lock (ibisroll_fx3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
     elif a.what in DDX_STATES:
         pass
     elif applying:
@@ -572,6 +582,9 @@ def main():
     if any(k in ("a16", "b16", "a17", "b17") for k in steps):
         say("Open-gate dead/hot-pixel fix (ddxbase_fx3_v1) %s. Put back with ddxbase-putback or a 10-second battery pull."
             % ("applied" if applying else "put back"))
+    if any(k in ("r16", "r17") for k in steps):
+        say("4-Axis Anamorphic IBIS Roll Lock (ibisroll_fx3_v1) %s (%s; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE). A cold boot (battery out for 10 seconds) or ibis-roll-lock-putback returns it to stock."
+            % ("applied" if applying else "put back", ", ".join(k for k in steps if k in ("r16", "r17"))))
     if a.what == "apply4224":
         say("THE 4224x2816 STATE. Record a few seconds in XAVC HS 4K at 24p first, stop, and check the clip on a computer; then XAVC S 4K.")
         say("  Expected: a 4224 x 2816 file, the central 4224 x 2816 of the sensor pixel for pixel, at the record setting's bit rate%s;"

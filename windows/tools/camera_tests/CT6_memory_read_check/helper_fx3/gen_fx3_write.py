@@ -180,7 +180,10 @@ WORD_REGIONS = {"outsz2560_fx3_v1": ((SIZE_TABLE,), ()),
                 "nrslim28off_fx3_v1": (((0x1A45770, 0x1A45774),), ((0x8014A4, 0x8014B4), (0x801674, 0x801684), (0x1A45774, 0x1A45778))),
                 # Open-gate dead/hot-pixel fix (ddxbase_fx3_v1: cave in dead-zero .text tail + single atomic commit word)
                 "ddxbase_fx3_cave_v1": (((0xACAF40, 0xACAFDC),), ((0xACAF30, 0xACAF40), (0xACAFDC, 0xACAFEC))),
-                "ddxbase_fx3_commit_v1": (((0x79655C, 0x796560),), ((0x79654C, 0x79655C), (0x796560, 0x796570)))}
+                "ddxbase_fx3_commit_v1": (((0x79655C, 0x796560),), ((0x79654C, 0x79655C), (0x796560, 0x796570))),
+                # 4-Axis Anamorphic IBIS Roll Lock (0x0096a670 Roll filter reset + 0x0096b15c..0x0096b188 Roll getters)
+                "ibisroll_fx3_v1": (((0x0096A670, 0x0096A674), (0x0096B15C, 0x0096B160), (0x0096B168, 0x0096B16C), (0x0096B174, 0x0096B178), (0x0096B184, 0x0096B188)),
+                                    ((0x0096A660, 0x0096A684), (0x0096B14C, 0x0096B198)))}
 
 
 def words_header(name="outsz2560_fx3_v1"):
@@ -396,3 +399,4 @@ if __name__ == "__main__":
     for n in ("ddxbase_fx3_cave_v1", "ddxbase_fx3_commit_v1"):
         print("   words header, ddxbase %s:" % n, words_header(n))
     print("   check header, ddxbase:", ddxbase_check_header())
+    print("   words header, IBIS Roll Lock (r16 / r17):", words_header("ibisroll_fx3_v1"))
