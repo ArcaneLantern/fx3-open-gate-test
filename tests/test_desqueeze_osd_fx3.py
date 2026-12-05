@@ -13,11 +13,15 @@ from pathlib import Path
 from unicorn import (
     UC_ARCH_ARM,
     UC_ARCH_ARM64,
+    UC_ERR_WRITE_PROT,
     UC_HOOK_CODE,
     UC_HOOK_INTR,
     UC_MODE_ARM,
     UC_MODE_THUMB,
+    UC_PROT_READ,
+    UC_PROT_WRITE,
     Uc,
+    UcError,
 )
 from unicorn.arm64_const import (
     UC_ARM64_REG_CPACR_EL1,
@@ -132,8 +136,9 @@ def run_elf_on_ram(elf_info: dict, ram: bytearray, fail_on_write_num=None):
     mu.reg_write(UC_ARM64_REG_CPACR_EL1, mu.reg_read(UC_ARM64_REG_CPACR_EL1) | (3 << 20))
     SO_BASE, STUB_BASE, DMA_BUF, DMA_PHYS = 0x10000000, 0x20000000, 0x30000000, 0x410000000
     STACK, STOP = 0x40000000, 0x50000000
-    for b, sz in ((SO_BASE, 0x100000), (STUB_BASE, 0x1000), (DMA_BUF, 0x2000), (STACK, 0x100000), (STOP, 0x1000)):
+    for b, sz in ((SO_BASE, 0x100000), (STUB_BASE, 0x1000), (STACK, 0x100000), (STOP, 0x1000)):
         mu.mem_map(b, sz)
+    mu.mem_map(DMA_BUF, 0x2000, UC_PROT_READ)
     elf = elf_info["bytes"]
     for pva, pfsz, _, poff, _ in elf_info["loads"]:
         mu.mem_write(SO_BASE + pva, elf[poff : poff + pfsz])
@@ -149,7 +154,7 @@ def run_elf_on_ram(elf_info: dict, ram: bytearray, fail_on_write_num=None):
             raise AssertionError(f"unsupported reloc {r_type}")
         mu.mem_write(SO_BASE + r_off, struct.pack("<Q", val))
 
-    st = {"dma_reads": [], "dma_writes": [], "alloc": 0, "files": {}, "mmap_rw": 0, "mmap_ro": 0}
+    st = {"dma_reads": [], "dma_writes": [], "alloc": 0, "files": {}, "mmap_rw": 0, "mmap_ro": 0, "dma_prot": UC_PROT_READ}
     xs = [UC_ARM64_REG_X0, UC_ARM64_REG_X1, UC_ARM64_REG_X2, UC_ARM64_REG_X3, UC_ARM64_REG_X4, UC_ARM64_REG_X5]
 
     def ret(v):
@@ -170,7 +175,9 @@ def run_elf_on_ram(elf_info: dict, ram: bytearray, fail_on_write_num=None):
         if d == 0:
             assert dst == DMA_PHYS and src % 64 == 0 and n % 64 == 0 and n <= 4096
             st["dma_reads"].append((src, n))
+            mu.mem_protect(DMA_BUF, 0x2000, UC_PROT_READ | UC_PROT_WRITE)
             mu.mem_write(DMA_BUF, bytes(ram[src - CP_RAM_BASE : src - CP_RAM_BASE + n]))
+            mu.mem_protect(DMA_BUF, 0x2000, st["dma_prot"])
             ret(0)
         elif d == 1:
             assert src == DMA_PHYS and dst % 64 == 0 and n == 64
@@ -215,8 +222,11 @@ def run_elf_on_ram(elf_info: dict, ram: bytearray, fail_on_write_num=None):
             assert a[4] == 11 and a[5] == (DMA_PHYS & ~0xFFF)
             if a[2] & 2:
                 st["mmap_rw"] += 1
+                st["dma_prot"] = UC_PROT_READ | UC_PROT_WRITE
             else:
                 st["mmap_ro"] += 1
+                st["dma_prot"] = UC_PROT_READ
+            mu.mem_protect(DMA_BUF, 0x2000, st["dma_prot"])
             r = DMA_BUF
         elif nr not in (57, 61, 175, 215):
             raise AssertionError(f"unexpected syscall {nr}")
@@ -381,6 +391,7 @@ class DesqueezeOsdFx3Tests(unittest.TestCase):
             ram = bytearray(ram0)
             txt, st = run_elf_on_ram(elves[check_k], ram)
             self.assertEqual(st["mmap_rw"], 0)
+            self.assertGreaterEqual(st["mmap_ro"], 1)
             self.assertEqual(len(st["dma_writes"]), 0)
             self.assertIn("verdict: READY:", txt)
 
@@ -413,6 +424,17 @@ class DesqueezeOsdFx3Tests(unittest.TestCase):
             txt, _ = run_elf_on_ram(elves[apply_k], fail_ram, fail_on_write_num=3)
             self.assertIn("NOT DONE:", txt)
             self.assertEqual(fail_ram, ram0)
+
+        # Verify Unicorn UC_PROT_READ catches guest writes to the read-only DMA buffer
+        probe = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
+        probe.mem_map(0x10000000, 0x1000)
+        probe.mem_map(0x30000000, 0x1000, UC_PROT_READ)
+        probe.mem_write(0x10000000, struct.pack("<II", 0x39000020, 0xD65F03C0))  # strb w0, [x1]; ret
+        probe.reg_write(UC_ARM64_REG_X0, 0xEE)
+        probe.reg_write(UC_ARM64_REG_X1, 0x30000000)
+        with self.assertRaises(UcError) as ctx:
+            probe.emu_start(0x10000000, 0x10000008)
+        self.assertEqual(ctx.exception.errno, UC_ERR_WRITE_PROT)
 
     def test_arm32_desqueeze_af_and_tracking_hooks(self):
         cpapp = find_cpapp()

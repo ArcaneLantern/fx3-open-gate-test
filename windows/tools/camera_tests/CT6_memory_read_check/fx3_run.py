@@ -140,11 +140,11 @@ WRITE_STEPS = {
     "b16": ("libJit_fx3_b16.so", "f891244c302d1003644e9ad396272cf0cd3bccf57e9f6e8ae65287962c591476", "apply ddxbase_fx3_v1 step 2 (1 single atomic commit word at 0x79655c)"),
     "b17": ("libJit_fx3_b17.so", "ed58d100b977e0eca7bb09368be867f3f1c21ffd40844fd9a1a74260215d65b2", "put back ddxbase_fx3_v1 step 1 (1 single atomic commit word at 0x79655c back to stock)"),
     # d43..d45: De-Squeeze AF & Tracking Box Fix + HDMI r0==2 rect gate (desqueeze_af_fx3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-    "d43": ("libJit_fx3_d43.so", "423fb4647fbf6580a6b9d748999da7fa5f18e4b7236001c5bb2a1b213a1c84d9", "check (read-only) desqueeze_af_fx3_v1: all 6 guards and 96 sites, no write (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "d43": ("libJit_fx3_d43.so", "adb5c2dbdd01dad6d4a8f3f43de639b7a22dc86e7fc8c76de75e1c22f3a9b23f", "check (read-only) desqueeze_af_fx3_v1: all 6 guards and 96 sites, no write (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "d44": ("libJit_fx3_d44.so", "5bc3665e73979e264cb919a578d7354640c7d2c18806a0f9effdaab64cb3e4e0", "apply desqueeze_af_fx3_v1 (De-Squeeze AF & Tracking box rescaling + HDMI r0==2 rect gate; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "d45": ("libJit_fx3_d45.so", "7720c61a08e0f4195659146e40b4ba04c8c5fe525f69764f2f7a18df8f7e9c3e", "put back desqueeze_af_fx3_v1 (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     # d46..d48: 1.7x (code 5) & 1.8x (code 6) Anamorphic De-Squeeze Ratios (anamorphic_17_18x_fx3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-    "d46": ("libJit_fx3_d46.so", "166bf215a824ffd29e171e5c0c376f8bd3eaab5ec40736f2abd9911c3434a95e", "check (read-only) anamorphic_17_18x_fx3_v1: all 8 guards and 87 sites, no write (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "d46": ("libJit_fx3_d46.so", "b032992be94c742ca4147f3c2c29b1d7e8b121c150a6502b96a058e75ec58fe6", "check (read-only) anamorphic_17_18x_fx3_v1: all 8 guards and 87 sites, no write (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "d47": ("libJit_fx3_d47.so", "dfe90d61197e6c41b6409b6b90c409c6f78ff079abb818e005a45ff31e5c9076", "apply anamorphic_17_18x_fx3_v1 (add codes 5=1.7x & 6=1.8x on LCD & HDMI alongside stock 1..4; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "d48": ("libJit_fx3_d48.so", "f5f392a7c8d3c1d6718eef9e2a0b653e9d44f0eec933aa151e0e17733cf53b8a", "put back anamorphic_17_18x_fx3_v1 (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
 }
