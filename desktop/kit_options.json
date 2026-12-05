@@ -187,6 +187,27 @@
     "ddxbase-putback"
    ],
    "text": "Put ddxbase_fx3_v1 back to stock (b17 commit word restored first, then a17 cave zeroed)."
+  },
+  {
+   "name": "Third-party battery % check (battpct)",
+   "args": [
+    "battpct-check"
+   ],
+   "text": "Read-only check of battpct_fx3_v1 (zero writes): checks 7 guards and 6 instruction words for third-party battery percentage display & caution skip."
+  },
+  {
+   "name": "Third-party battery % apply (battpct)",
+   "args": [
+    "battpct"
+   ],
+   "text": "Show battery % and skip #0x3c3 caution for third-party batteries (battpct_fx3_v1: j36 check, j37 apply). Offline-emulated only; NOT yet run on a physical FX3 / FX3A."
+  },
+  {
+   "name": "Third-party battery % putback (battpct)",
+   "args": [
+    "battpct-putback"
+   ],
+   "text": "Put battpct_fx3_v1 back to stock (j38 restores stock third-party battery suppression and caution)."
   }
  ],
  "choices": [],
@@ -238,6 +259,14 @@
    ],
    "default": false,
    "text": "Combine ddxbase_fx3_v1 (b15/a16/b16 apply, b17/a17 put back) with an open-gate apply/put back. Offline-emulated only; NOT yet run on a physical FX3 / FX3A."
+  },
+  {
+   "name": "Third-party battery % + caution skip (battpct, offline-emulated)",
+   "args": [
+    "--batt-pct"
+   ],
+   "default": false,
+   "text": "Combine battpct_fx3_v1 (j36/j37 apply, j38 put back) with an open-gate apply/put back. Offline-emulated only; NOT yet run on a physical FX3 / FX3A."
   }
  ],
  "extra": [
@@ -248,7 +277,8 @@
   "--nrv-off",
   "--nrs-off",
   "--lim28-off",
-  "--ddxbase"
+  "--ddxbase",
+  "--batt-pct"
  ],
  "modes": [
   {
