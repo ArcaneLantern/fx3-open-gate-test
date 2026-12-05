@@ -1,0 +1,145 @@
+{
+ "schema_version": 1,
+ "design": "battpct_fx3_v1",
+ "build": "fx3_702",
+ "camera": "FX3 (ILME-FX3) 7.02 / FX3A (ILME-FX3A) 2.02",
+ "title": "Third-party battery percentage display and caution skip (volatile RAM)",
+ "status": "offline-emulated only, not yet tested on physical hardware",
+ "target_library": "appFw.so",
+ "persistent_writes": false,
+ "artifact_sha256": {
+  "appFw.so": "545c5053a74e04ffbf2bbaaf80f558092dd545ed2298b2395ca547dbba58290f"
+ },
+ "patches": [
+  {
+   "id": "PCT-using-1",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_using::translate",
+   "file_off": "0x26c338c",
+   "va": "0x26c338c",
+   "length": 4,
+   "old": "80924039",
+   "new": "00008052",
+   "note": "percentage_display: ldrb w0, [x20, #0x24] -> mov w0, #0"
+  },
+  {
+   "id": "PCT-sub-1",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_sub::translate",
+   "file_off": "0x26c3628",
+   "va": "0x26c3628",
+   "length": 4,
+   "old": "81924039",
+   "new": "01008052",
+   "note": "percentage_display: ldrb w1, [x20, #0x24] -> mov w1, #0"
+  },
+  {
+   "id": "CTN-using",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "0x1d29638",
+   "file_off": "0x1d29664",
+   "va": "0x1d29664",
+   "length": 4,
+   "old": "00004039",
+   "new": "20008052",
+   "note": "using battery caution: ldrb w0, [x0] -> mov w0, #1"
+  },
+  {
+   "id": "CTN-sub",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "0x1d296ac",
+   "file_off": "0x1d296d8",
+   "va": "0x1d296d8",
+   "length": 4,
+   "old": "00004039",
+   "new": "20008052",
+   "note": "secondary battery caution: ldrb w0, [x0] -> mov w0, #1"
+  },
+  {
+   "id": "CTN-start-A",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "0x2324f04",
+   "file_off": "0x2324f24",
+   "va": "0x2324f24",
+   "length": 4,
+   "old": "16004039",
+   "new": "36008052",
+   "note": "startup caution path A: ldrb w22, [x0] -> mov w22, #1"
+  },
+  {
+   "id": "CTN-start-B",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "0x2325360",
+   "file_off": "0x2325380",
+   "va": "0x2325380",
+   "length": 4,
+   "old": "1a004039",
+   "new": "3a008052",
+   "note": "startup caution path B: ldrb w26, [x0] -> mov w26, #1"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "appFw.so",
+   "file_off": "0x0",
+   "va": "0x0",
+   "length": 16,
+   "bytes": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1d29640",
+   "va": "0x1d29640",
+   "length": 16,
+   "bytes": "f35301a9b3830091f40300aae00313aa",
+   "note": "using battery caution pre-site guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1d296b4",
+   "va": "0x1d296b4",
+   "length": 16,
+   "bytes": "f35301a9b3830091f40300aae00313aa",
+   "note": "secondary battery caution pre-site guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x2324f04",
+   "va": "0x2324f04",
+   "length": 16,
+   "bytes": "e00315aae8f31d945b5b189416004039",
+   "note": "startup caution path A pre-site guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x2325360",
+   "va": "0x2325360",
+   "length": 16,
+   "bytes": "fccfff35d1f21d94445a18941a004039",
+   "note": "startup caution path B pre-site guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x26c335c",
+   "va": "0x26c335c",
+   "length": 16,
+   "bytes": "8c01005400008052811240b9603a0139",
+   "note": "translator_battery_using pre-site guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x26c3614",
+   "va": "0x26c3614",
+   "length": 16,
+   "bytes": "3f00007180f240396036013900008052",
+   "note": "translator_battery_sub pre-site guard"
+  }
+ ]
+}
