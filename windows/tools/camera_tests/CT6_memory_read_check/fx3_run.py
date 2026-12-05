@@ -140,11 +140,11 @@ WRITE_STEPS = {
     "b16": ("libJit_fx3_b16.so", "f891244c302d1003644e9ad396272cf0cd3bccf57e9f6e8ae65287962c591476", "apply ddxbase_fx3_v1 step 2 (1 single atomic commit word at 0x79655c)"),
     "b17": ("libJit_fx3_b17.so", "ed58d100b977e0eca7bb09368be867f3f1c21ffd40844fd9a1a74260215d65b2", "put back ddxbase_fx3_v1 step 1 (1 single atomic commit word at 0x79655c back to stock)"),
     # m43..m45: Clean 3:2 pillarboxed HDMI & uncropped 3:2 anamorphic HDMI de-squeeze (hdmi32_fx3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-    "m43": ("libJit_fx3_m43.so", "9df21e198c9da2ae0db27eb0d075cc0f4a35405dc3f2085bff49d7562c9d9c7f", "check (read-only) hdmi32_fx3_v1: every guard and site, no write (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "m43": ("libJit_fx3_m43.so", "77cc2881a78213b22b1a2e5d73663b55f3e6bae6f7e2340c437ae87120148c09", "check (read-only) hdmi32_fx3_v1: every guard and site, no write (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "m44": ("libJit_fx3_m44.so", "00796bbfd44af1c7cf6428a591335b83446f2e180c7c4a3d4360d1cef7a10512", "apply hdmi32_fx3_v1 (Clean 3:2 HDMI & uncropped 3:2 anamorphic HDMI de-squeeze; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "m45": ("libJit_fx3_m45.so", "d7959d8e67aa0d50727bff8bef6944cca2e1f6d397a389acdf9bdc3421b623ff", "put back hdmi32_fx3_v1 (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     # m46..m48: HDMI Cinema OSD 3:2 (hdmi32_pro_fx3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-    "m46": ("libJit_fx3_m46.so", "e593a44847bd092056f91734016b5f17dcb9190555ce5134ddfebfc6d0830386", "check (read-only) hdmi32_pro_fx3_v1: every guard and site, no write (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "m46": ("libJit_fx3_m46.so", "42f62453dc6b8a3f8abe2e1489350e1bb94eda641f5015f702eaa24e738522fa", "check (read-only) hdmi32_pro_fx3_v1: every guard and site, no write (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "m47": ("libJit_fx3_m47.so", "42891fe7e054bf03eb16d4d3bfc6396c1385db3815c2dc1c4bd41ffd089322b7", "apply hdmi32_pro_fx3_v1 (HDMI VDF & chunk 0x17 3:2 OSD rect preservation; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "m48": ("libJit_fx3_m48.so", "7529ada8ed2b00c76aae899764331134ec01fbf41c0b6a390f92653a94424ea2", "put back hdmi32_pro_fx3_v1 (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
 }
