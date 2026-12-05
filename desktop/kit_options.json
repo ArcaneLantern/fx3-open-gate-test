@@ -187,6 +187,34 @@
     "ddxbase-putback"
    ],
    "text": "Put ddxbase_fx3_v1 back to stock (b17 commit word restored first, then a17 cave zeroed)."
+  },
+  {
+   "name": "Clean 3:2 HDMI apply (hdmi32, offline-emulated)",
+   "args": [
+    "hdmi32"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Pillarboxed 3:2 HDMI (1620x1080 / 3240x2160) & uncropped 3:2 anamorphic HDMI de-squeeze (m43 check, m44 apply)."
+  },
+  {
+   "name": "Clean 3:2 HDMI putback (hdmi32)",
+   "args": [
+    "hdmi32-putback"
+   ],
+   "text": "Put hdmi32_fx3_v1 back to stock (m45)."
+  },
+  {
+   "name": "HDMI Cinema OSD 3:2 apply (hdmi32-pro, offline-emulated)",
+   "args": [
+    "hdmi32-pro"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Keeps HDMI VDF & chunk 0x17 OSD inside 3:2 active frame when de-squeeze is off (m46 check, m47 apply)."
+  },
+  {
+   "name": "HDMI Cinema OSD 3:2 putback (hdmi32-pro)",
+   "args": [
+    "hdmi32-pro-putback"
+   ],
+   "text": "Put hdmi32_pro_fx3_v1 back to stock (m48)."
   }
  ],
  "choices": [],
@@ -238,6 +266,22 @@
    ],
    "default": false,
    "text": "Combine ddxbase_fx3_v1 (b15/a16/b16 apply, b17/a17 put back) with an open-gate apply/put back. Offline-emulated only; NOT yet run on a physical FX3 / FX3A."
+  },
+  {
+   "name": "Clean 3:2 HDMI (hdmi32, offline-emulated)",
+   "args": [
+    "--hdmi32"
+   ],
+   "default": false,
+   "text": "Combine hdmi32_fx3_v1 (m43/m44 apply, m45 putback) with open-gate apply/putback, screen, or hdmi32-pro. OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "HDMI Cinema OSD 3:2 (hdmi32-pro, offline-emulated)",
+   "args": [
+    "--hdmi32-pro"
+   ],
+   "default": false,
+   "text": "Combine hdmi32_pro_fx3_v1 (m46/m47 apply, m48 putback) with open-gate apply/putback, screen, or hdmi32. OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
   }
  ],
  "extra": [
@@ -248,7 +292,9 @@
   "--nrv-off",
   "--nrs-off",
   "--lim28-off",
-  "--ddxbase"
+  "--ddxbase",
+  "--hdmi32",
+  "--hdmi32-pro"
  ],
  "modes": [
   {

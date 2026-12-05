@@ -1,0 +1,172 @@
+{
+ "schema_version": 1,
+ "design": "hdmi32_fx3_v1",
+ "build": "fx3_702",
+ "kind": "ram_words",
+ "camera": "FX3 7.02 / FX3A 2.02",
+ "title": "Clean 3:2 pillarboxed HDMI (1620x1080 / 3240x2160) & uncropped 3:2 anamorphic HDMI de-squeeze (volatile cpapp RAM)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "target_binary": "cpapp-b.bin",
+ "artifact_sha256": "c90d00d807874a5309dc1b65b203287e83608ceee513cc57b53409333fb6bcba",
+ "generated_by": "windows/tools/modding/fx3/gen_fx3_hdmi32.py",
+ "persistent_writes": false,
+ "ordered": true,
+ "compatible_with": [
+  "ogsq_fx3_v2",
+  "outsz2560_fx3_v1",
+  "ogfile2560_hs_s_fx3_v3",
+  "ogfilesi2560_fx3_v2",
+  "ogh2816_fx3_v1",
+  "dmm7slot_fx3_v2",
+  "outsz4224_fx3_v1",
+  "ogfile4224_fx3_v1",
+  "lcd32dsq_fx3_v1",
+  "hdmi32_pro_fx3_v1"
+ ],
+ "summary": {
+  "sites": 15,
+  "bytes": 60,
+  "guards": 9,
+  "all_words_4byte_aligned": true,
+  "zero_torn_thumb2_halfwords": true
+ },
+ "sites": [
+  {
+   "ram_address": "0x1df7f8",
+   "old": "0020acf8",
+   "new": "080c21e0",
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1df7f8 (4B aligned, 0x1df800 last)"
+  },
+  {
+   "ram_address": "0x1df7fc",
+   "old": "04102de0",
+   "new": "0320ece7",
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1df7fc (4B aligned, 0x1df800 last)"
+  },
+  {
+   "ram_address": "0x1df80c",
+   "old": "1de08ab2",
+   "new": "f4e78ab2",
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1df80c (4B aligned, 0x1df800 last)"
+  },
+  {
+   "ram_address": "0x1df808",
+   "old": "0200080c",
+   "new": "002bf7d0",
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1df808 (4B aligned, 0x1df800 last)"
+  },
+  {
+   "ram_address": "0x1df804",
+   "old": "0000acf8",
+   "new": "4ff0020e",
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1df804 (4B aligned, 0x1df800 last)"
+  },
+  {
+   "ram_address": "0x1df800",
+   "old": "0020acf8",
+   "new": "022af9d1",
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1df800 (4B aligned, 0x1df800 last)"
+  },
+  {
+   "ram_address": "0x1dfb68",
+   "old": "88470728",
+   "new": "88470425",
+   "note": "hdmi_desqueeze_ratio 1.5x (code 2): set 4/9 before TBB @ 0x1dfb68"
+  },
+  {
+   "ram_address": "0x1dfb6c",
+   "old": "26d80325",
+   "new": "09240728",
+   "note": "hdmi_desqueeze_ratio 1.5x (code 2): set 4/9 before TBB @ 0x1dfb6c"
+  },
+  {
+   "ram_address": "0x1dfb70",
+   "old": "0824dfe8",
+   "new": "24d8dfe8",
+   "note": "hdmi_desqueeze_ratio 1.5x (code 2): set 4/9 before TBB @ 0x1dfb70"
+  },
+  {
+   "ram_address": "0x1dfbcc",
+   "old": "04d00528",
+   "new": "15d00528",
+   "note": "hdmi_desqueeze_ratio 1.5x 16:9 keep 4/9 (skip 2.0x branch) @ 0x1dfbcc"
+  },
+  {
+   "ram_address": "0x1dfbd8",
+   "old": "03250824",
+   "new": "01250324",
+   "note": "hdmi_desqueeze_ratio 2.0x (code 4) 3/8 -> 1/3 (3:1 whole frame) @ 0x1dfbd8"
+  },
+  {
+   "ram_address": "0x1dfc60",
+   "old": "2d256824",
+   "new": "14252724",
+   "note": "hdmi_desqueeze_ratio 1.3x 20/39 & 1.65x 40/99 (16:9) @ 0x1dfc60"
+  },
+  {
+   "ram_address": "0x1dfc64",
+   "old": "c9e70f25",
+   "new": "c9e72825",
+   "note": "hdmi_desqueeze_ratio 1.3x 20/39 & 1.65x 40/99 (16:9) @ 0x1dfc64"
+  },
+  {
+   "ram_address": "0x1dfc68",
+   "old": "2c24c6e7",
+   "new": "6324c6e7",
+   "note": "hdmi_desqueeze_ratio 1.3x 20/39 & 1.65x 40/99 (16:9) @ 0x1dfc68"
+  },
+  {
+   "ram_address": "0x5faf18",
+   "old": "012869d1",
+   "new": "012869e0",
+   "note": "desqueeze 2.0x 4:3 centre crop disabled (0x5faf18, disjoint from S16) @ 0x5faf18"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x1df7e8",
+   "bytes": "fe7202ea10208ab28242acf804002dd2",
+   "note": "picture_ratio rounding before 0x1df7f8"
+  },
+  {
+   "ram_address": "0x1df810",
+   "bytes": "bef1020f134608bf13fa80f3032880b2",
+   "note": "picture_ratio letterbox branch after 0x1df810"
+  },
+  {
+   "ram_address": "0x1dfb58",
+   "bytes": "8151812424242d2d3068d0f868143046",
+   "note": "hdmi_desqueeze_ratio 1.3x TBB before 0x1dfb68"
+  },
+  {
+   "ram_address": "0x1dfbbc",
+   "bytes": "162808d03068d0f82814304688470228",
+   "note": "hdmi_desqueeze_ratio 1.5x 17:9 path before 0x1dfbcc"
+  },
+  {
+   "ram_address": "0x1dfbdc",
+   "bytes": "0de0162808d03068d0f8281430468847",
+   "note": "hdmi_desqueeze_ratio 1.65x handler after 0x1dfbd8"
+  },
+  {
+   "ram_address": "0x1dfc4c",
+   "bytes": "c0eb184000ebd0704008a9f80200bde8",
+   "note": "hdmi_desqueeze_ratio centering epilogue before 0x1dfc60"
+  },
+  {
+   "ram_address": "0x1dfc6c",
+   "bytes": "f0b503af4df804bd82b0054608681446",
+   "note": "function after hdmi_desqueeze_ratio epilogue"
+  },
+  {
+   "ram_address": "0x5faf04",
+   "bytes": "f0b503af4df8048d164680460d463046",
+   "note": "desqueeze 2.0x crop prologue before 0x5faf18"
+  },
+  {
+   "ram_address": "0x5faf24",
+   "bytes": "04463068d0f85817304688470078012c",
+   "note": "desqueeze 2.0x crop vtable dispatch after 0x5faf18"
+  }
+ ]
+}

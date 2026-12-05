@@ -107,10 +107,14 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          "realrows": ("H5", "L16", "L19"), "realrows-putback": ("L20", "L17", "H6"),
          # Open-gate dead/hot-pixel fix (ddxbase_fx3_v1; offline-emulated only, NOT yet run on a physical FX3 / FX3A)
          "ddxbase-check": ("b15",), "ddxbase": ("b15", "a16", "b16"), "ddxbase-putback": ("b17", "a17"),
+         # HDMI 3:2 monitoring & Cinema OSD (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "hdmi32-check": ("m43",), "hdmi32": ("m43", "m44"), "hdmi32-putback": ("m45",),
+         "hdmi32-pro-check": ("m46",), "hdmi32-pro": ("m46", "m47"), "hdmi32-pro-putback": ("m48",),
          "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 DDX_STATES = ("ddxbase-check", "ddxbase", "ddxbase-putback")
+HDMI_STATES = ("hdmi32-check", "hdmi32", "hdmi32-putback", "hdmi32-pro-check", "hdmi32-pro", "hdmi32-pro-putback")
 SI_STATES = ("apply", "putback", "realrows", "realrows-putback")                                  # the states with the XAVC S-I step (3840x2560 output)
 FIT_4224 = fx3_run.FIT_4224
 
@@ -290,8 +294,8 @@ def check_ready(facts):
 
 def one_session_plan(steps, applying):
     """The read-only check first for an apply (nothing is written unless it says READY), then the steps.
-    Steps that start with their own read-only check (b15) skip the generic check so they can run on top of an applied open-gate state."""
-    return (("check",) if applying and steps[0] != "b15" else ()) + tuple(steps)
+    Steps that start with their own read-only check (b15, m43, m46) skip the generic check so they can run on top of an applied open-gate state."""
+    return (("check",) if applying and steps[0] not in ("b15", "m43", "m46") else ()) + tuple(steps)
 
 
 def kit_adapter(plan):
@@ -397,6 +401,8 @@ def main():
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
     ap.add_argument("--ddxbase", action="store_true", help="with an open-gate apply/putback: include ddxbase_fx3_v1 open-gate dead/hot-pixel fix (b15/a16/b16 apply, b17/a17 putback; offline-emulated only, NOT yet run on a physical FX3 / FX3A)")
+    ap.add_argument("--hdmi32", action="store_true", help="with an open-gate apply/putback (or screen/hdmi32-pro): also Clean 3:2 HDMI & uncropped anamorphic de-squeeze (m43/m44 apply, m45 putback; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)")
+    ap.add_argument("--hdmi32-pro", action="store_true", help="with an open-gate apply/putback (or screen/hdmi32): also HDMI Cinema OSD 3:2 rect preservation (m46/m47 apply, m48 putback; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
@@ -415,8 +421,10 @@ def main():
     if a.ddxbase and not state:
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
-    if any_nr and a.what == "ddxbase-check":
-        raise SystemExit("ddxbase-check is read-only; NR flags apply to write forms only. Nothing was sent.")
+    if any_nr and a.what in ("ddxbase-check", "hdmi32-check", "hdmi32-pro-check"):
+        raise SystemExit("%s is read-only; NR flags apply to write forms only. Nothing was sent." % a.what)
+    if (a.hdmi32 or a.hdmi32_pro) and not (state or a.what in ("screen", "screen-putback", "hdmi32", "hdmi32-putback", "hdmi32-pro", "hdmi32-pro-putback")):
+        raise SystemExit("--hdmi32 / --hdmi32-pro go with an open-gate apply/putback, screen, hdmi32 or hdmi32-pro. Nothing was sent.")
     if a.no_meta:
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
@@ -429,7 +437,17 @@ def main():
     with_si = not a.no_si and a.what in SI_STATES    # XAVC S-I 4K: last on apply (a refusal there leaves the other steps applied), first on put back
     if with_si:
         steps = steps + ("I19",) if a.what in APPLIES else ("I20",) + steps
-    applying = a.what in APPLIES or a.what in ("screen", "playback", "nr-off", "ddxbase")
+    applying = a.what in APPLIES or a.what in ("screen", "playback", "nr-off", "ddxbase", "hdmi32", "hdmi32-pro")
+    if a.hdmi32 or a.hdmi32_pro:
+        want_h32 = a.hdmi32 or ("m44" in steps) or ("m45" in steps)
+        want_pro = a.hdmi32_pro or ("m47" in steps) or ("m48" in steps)
+        base = tuple(k for k in steps if k not in ("m43", "m44", "m45", "m46", "m47", "m48"))
+        if applying:
+            hdmi_seq = (("m43", "m44") if want_h32 else ()) + (("m46", "m47") if want_pro else ())
+            steps = base + hdmi_seq
+        else:
+            hdmi_seq = (("m48",) if want_pro else ()) + (("m45",) if want_h32 else ())
+            steps = hdmi_seq + base
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.what in NR_STATES:
@@ -481,6 +499,9 @@ def main():
         say("This is READ-ONLY (zero memory writes): it checks all 4 guards, 39 cave words and 1 commit word of ddxbase_fx3_v1.")
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what in HDMI_STATES or a.hdmi32 or a.hdmi32_pro:
+        say("HDMI 3:2 MONITORING / CINEMA OSD (hdmi32_fx3_v1 / hdmi32_pro_fx3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+        say("  Volatile coprocessor RAM only (zero flash writes; battery out for 10 seconds returns stock).")
     if a.what in DDX_STATES or a.ddxbase:
         say("OPEN-GATE DEAD/HOT-PIXEL FIX (ddxbase_fx3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON A PHYSICAL FX3 OR FX3A.")
         say("  The identical IMX510 mechanism was hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#34).")
@@ -503,7 +524,7 @@ def main():
         say("This test RAN on an NTSC FX3 (issue 11: records, plays, live view right). Only its first step (H5) differs from the default state.")
     elif a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
-    elif a.what in DDX_STATES:
+    elif a.what in DDX_STATES or a.what in HDMI_STATES:
         pass
     elif applying:
         say("The first kit ran on an FX3 (2026-11-24): open gate recorded and the screen showed 3:2. New since then and not run yet: step L19")
