@@ -187,6 +187,34 @@
     "ddxbase-putback"
    ],
    "text": "Put ddxbase_fx3_v1 back to stock (b17 commit word restored first, then a17 cave zeroed)."
+  },
+  {
+   "name": "De-Squeeze AF & HDMI box fix apply (offline-emulated)",
+   "args": [
+    "desqueeze-af"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Fixes cpActAfWindow & cpActTrackingFrame scaling under De-Squeeze + enables HDMI r0==2 focus overlays (d43 check, d44 apply)."
+  },
+  {
+   "name": "De-Squeeze AF & HDMI box fix putback",
+   "args": [
+    "desqueeze-af-putback"
+   ],
+   "text": "Put desqueeze_af_fx3_v1 back to stock (d45)."
+  },
+  {
+   "name": "Anamorphic 1.7x & 1.8x ratios apply (offline-emulated)",
+   "args": [
+    "anamorphic-17-18x"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Adds codes 5 (1.7x) & 6 (1.8x) on LCD & HDMI alongside stock 1..4 (1.3x/1.5x/1.65x/2.0x) (d46 check, d47 apply)."
+  },
+  {
+   "name": "Anamorphic 1.7x & 1.8x ratios putback",
+   "args": [
+    "anamorphic-17-18x-putback"
+   ],
+   "text": "Put anamorphic_17_18x_fx3_v1 back to stock (d48)."
   }
  ],
  "choices": [],
@@ -238,6 +266,22 @@
    ],
    "default": false,
    "text": "Combine ddxbase_fx3_v1 (b15/a16/b16 apply, b17/a17 put back) with an open-gate apply/put back. Offline-emulated only; NOT yet run on a physical FX3 / FX3A."
+  },
+  {
+   "name": "De-Squeeze AF & HDMI box fix (offline-emulated)",
+   "args": [
+    "--desqueeze-af"
+   ],
+   "default": false,
+   "text": "Combine desqueeze_af_fx3_v1 (d43/d44 apply, d45 putback) with open-gate apply/putback or screen. OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Anamorphic 1.7x & 1.8x ratios (offline-emulated)",
+   "args": [
+    "--anamorphic-17-18x"
+   ],
+   "default": false,
+   "text": "Combine anamorphic_17_18x_fx3_v1 codes 5=1.7x & 6=1.8x (d46/d47 apply, d48 putback) with open-gate apply/putback or screen. OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
   }
  ],
  "extra": [
@@ -248,7 +292,9 @@
   "--nrv-off",
   "--nrs-off",
   "--lim28-off",
-  "--ddxbase"
+  "--ddxbase",
+  "--desqueeze-af",
+  "--anamorphic-17-18x"
  ],
  "modes": [
   {

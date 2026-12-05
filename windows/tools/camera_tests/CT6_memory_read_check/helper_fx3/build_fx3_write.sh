@@ -25,7 +25,7 @@ fi
 cd "$H/../helper"
 CC=("$PY" -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
     -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -Wl,-soname,libJit.so -Wl,--no-undefined -Wl,-z,now -g0 -s -Wl,-z,max-page-size=4096)
-if [ "${1:-}" != "--only-ddxbase" ]; then
+if [ "${1:-}" != "--only-ddxbase" ] && [ "${1:-}" != "--only-dsq" ]; then
 for L in 5 6; do
   "${CC[@]}" -DLEVEL=$L '-DSITES_H="expected_sites_ogsq_fx3_v2.h"' '-DDESIGN_LABEL="ogsq_fx3_v2"' -DIMAGER=0x127ab68UL -DCTRL_DRVPARAM=0x698U \
     readcheck.c "$SEN" -o "$H/libJit_fx3_L$L.so"
@@ -84,6 +84,7 @@ for P in "V nrvoff" "Y nrsoff" "U lim28off" "Z nrslim28off"; do
   done
 done
 fi
+if [ "${1:-}" != "--only-dsq" ]; then
 # Open-gate dead/hot-pixel fix (ddxbase_fx3_v1): read-only check (b15), cave (a16/a17), single atomic commit word (b16/b17).
 "${CC[@]}" -Wno-unused-function -Wno-unused-const-variable -Wno-unused-variable -DDUMP=0 \
   -I "$H/../helper" -I "$H" "$H/ddxbase_check.c" "$SEN" -o "$H/libJit_fx3_b15.so"
@@ -91,13 +92,25 @@ for L in 16 17; do
   "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_ddxbase_fx3_cave_v1.h"' readcheck.c "$SEN" -o "$H/libJit_fx3_a$L.so"
   "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_ddxbase_fx3_commit_v1.h"' readcheck.c "$SEN" -o "$H/libJit_fx3_b$L.so"
 done
+fi
+if [ "${1:-}" != "--only-ddxbase" ]; then
+# De-Squeeze AF & Tracking Box Fix (desqueeze_af_fx3_v1: d43..d45) and 1.7x/1.8x ratios (anamorphic_17_18x_fx3_v1: d46..d48).
+for L in 43 44 45; do
+  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_desqueeze_af_fx3_v1.h"' readcheck.c "$SEN" -o "$H/libJit_fx3_d$L.so"
+done
+for L in 46 47 48; do
+  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_anamorphic_17_18x_fx3_v1.h"' readcheck.c "$SEN" -o "$H/libJit_fx3_d$L.so"
+done
+fi
 cd "$H"
 hash_file() {
   if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
 }
 if [ "${1:-}" = "--only-ddxbase" ]; then
   for N in b15 a16 a17 b16 b17; do echo "$(hash_file libJit_fx3_$N.so) $(wc -c < libJit_fx3_$N.so | tr -d ' ') step $N"; done
+elif [ "${1:-}" = "--only-dsq" ]; then
+  for N in d43 d44 d45 d46 d47 d48; do echo "$(hash_file libJit_fx3_$N.so) $(wc -c < libJit_fx3_$N.so | tr -d ' ') step $N"; done
 else
   for L in 5 6 16 17 19 20; do echo "$(hash_file libJit_fx3_L$L.so) $(wc -c < libJit_fx3_L$L.so | tr -d ' ') level $L"; done
-  for N in N19 N20 S16 S17 P29 P30 I19 I20 O5 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17 b15 a16 a17 b16 b17; do echo "$(hash_file libJit_fx3_$N.so) $(wc -c < libJit_fx3_$N.so | tr -d ' ') step $N"; done
+  for N in N19 N20 S16 S17 P29 P30 I19 I20 O5 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17 b15 a16 a17 b16 b17 d43 d44 d45 d46 d47 d48; do echo "$(hash_file libJit_fx3_$N.so) $(wc -c < libJit_fx3_$N.so | tr -d ' ') step $N"; done
 fi

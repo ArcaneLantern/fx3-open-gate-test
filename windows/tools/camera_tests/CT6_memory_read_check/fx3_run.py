@@ -139,9 +139,17 @@ WRITE_STEPS = {
     "a17": ("libJit_fx3_a17.so", "aba04d0b63625843460022289353550cd9c579d859791c8a3b0746db9f490178", "put back ddxbase_fx3_v1 step 2 (zero 39 cave words at 0xacaf40..0xacafdc)"),
     "b16": ("libJit_fx3_b16.so", "f891244c302d1003644e9ad396272cf0cd3bccf57e9f6e8ae65287962c591476", "apply ddxbase_fx3_v1 step 2 (1 single atomic commit word at 0x79655c)"),
     "b17": ("libJit_fx3_b17.so", "ed58d100b977e0eca7bb09368be867f3f1c21ffd40844fd9a1a74260215d65b2", "put back ddxbase_fx3_v1 step 1 (1 single atomic commit word at 0x79655c back to stock)"),
+    # d43..d45: De-Squeeze AF & Tracking Box Fix + HDMI r0==2 rect gate (desqueeze_af_fx3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+    "d43": ("libJit_fx3_d43.so", "adb5c2dbdd01dad6d4a8f3f43de639b7a22dc86e7fc8c76de75e1c22f3a9b23f", "check (read-only) desqueeze_af_fx3_v1: all 6 guards and 96 sites, no write (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "d44": ("libJit_fx3_d44.so", "5bc3665e73979e264cb919a578d7354640c7d2c18806a0f9effdaab64cb3e4e0", "apply desqueeze_af_fx3_v1 (De-Squeeze AF & Tracking box rescaling + HDMI r0==2 rect gate; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "d45": ("libJit_fx3_d45.so", "7720c61a08e0f4195659146e40b4ba04c8c5fe525f69764f2f7a18df8f7e9c3e", "put back desqueeze_af_fx3_v1 (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    # d46..d48: 1.7x (code 5) & 1.8x (code 6) Anamorphic De-Squeeze Ratios (anamorphic_17_18x_fx3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+    "d46": ("libJit_fx3_d46.so", "b032992be94c742ca4147f3c2c29b1d7e8b121c150a6502b96a058e75ec58fe6", "check (read-only) anamorphic_17_18x_fx3_v1: all 8 guards and 87 sites, no write (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "d47": ("libJit_fx3_d47.so", "dfe90d61197e6c41b6409b6b90c409c6f78ff079abb818e005a45ff31e5c9076", "apply anamorphic_17_18x_fx3_v1 (add codes 5=1.7x & 6=1.8x on LCD & HDMI alongside stock 1..4; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "d48": ("libJit_fx3_d48.so", "f5f392a7c8d3c1d6718eef9e2a0b653e9d44f0eec933aa151e0e17733cf53b8a", "put back anamorphic_17_18x_fx3_v1 (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "O": 800, "H": 900, "D": 1000, "K": 1100, "J": 1200, "R": 1300, "V": 1400, "Y": 1500, "U": 1600, "Z": 1700, "a": 2900, "b": 3000}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "O": 800, "H": 900, "D": 1000, "K": 1100, "J": 1200, "R": 1300, "V": 1400, "Y": 1500, "U": 1600, "Z": 1700, "a": 2900, "b": 3000, "d": 3300}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_fx3_native.py, the firmware's own fit)
 # Libraries this kit published before and no longer runs. With PINS they are the files a run may delete from the camera's service partition
