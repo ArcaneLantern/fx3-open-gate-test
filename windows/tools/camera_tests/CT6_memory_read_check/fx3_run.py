@@ -151,8 +151,8 @@ WRITE_STEPS = {
     "b16": ("libJit_fx3_b16.so", "f891244c302d1003644e9ad396272cf0cd3bccf57e9f6e8ae65287962c591476", "apply ddxbase_fx3_v1 step 2 (1 single atomic commit word at 0x79655c)"),
     "b17": ("libJit_fx3_b17.so", "ed58d100b977e0eca7bb09368be867f3f1c21ffd40844fd9a1a74260215d65b2", "put back ddxbase_fx3_v1 step 1 (1 single atomic commit word at 0x79655c back to stock)"),
     # HEVC All-Intra XAVC S-I 4K at 3840x2560 (ogfilesih2560_fx3_v1; offline-emulated only, NOT yet run on physical FX3 / FX3A hardware; port of hardware-proven ZV-E1 PR #36)
-    "Q19": ("libJit_fx3_Q19.so", "331d8071cb2372a4d2f285cf2af639b62ede6df9cb9fdab8a742ca8e40b4c027", "apply HEVC All-Intra XAVC S-I 4K at 3840x2560: ogfilesih2560_fx3_v1 (23.98p, 25p, 29.97p: 44 data sites, 0 code sites; replaces AVC I19; offline-emulated only)"),
-    "Q20": ("libJit_fx3_Q20.so", "2f94102532eacf74d19cc1e966455a5b3a3005384ba6dac4e9069f060a425cc6", "put back HEVC All-Intra XAVC S-I 4K: ogfilesih2560_fx3_v1"),
+    "Q19": ("libJit_fx3_Q19.so", "7a85b5d222755136bd275989536e2345480ef1e6f7775a8d0e7c32ef6f3e8d45", "apply HEVC All-Intra XAVC S-I 4K at 3840x2560: ogfilesih2560_fx3_v1 (23.98p, 25p, 29.97p: 44 data sites, 0 code sites; replaces AVC I19; offline-emulated only)"),
+    "Q20": ("libJit_fx3_Q20.so", "9b8cb987ef4cd4e39d93061fcb5aa1f7de643bc8ebf9269e0c71a8ef28923577", "put back HEVC All-Intra XAVC S-I 4K: ogfilesih2560_fx3_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 # This body's facts for WHAT THIS SAYS, the last lines of a check and a dump (what_it_says.py). The camera's own stop ("FW: S-Ele Refresh ng force
