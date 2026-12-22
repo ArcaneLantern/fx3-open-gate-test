@@ -25,7 +25,9 @@ from unicorn.arm_const import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+CT1 = ROOT / "windows/tools/camera_tests/CT1_usb_first_contact"
 CT6 = ROOT / "windows/tools/camera_tests/CT6_memory_read_check"
+sys.path.insert(0, str(CT1))
 sys.path.insert(0, str(CT6))
 import ct1_common as c  # noqa: E402
 import fx3_apply  # noqa: E402
