@@ -5,7 +5,7 @@
 [5/7] x38 putback: hook 0x25027c restored FIRST, bit-exact stock verified
 [6/7] guard & site refusals: 58/58 refused with 0 writes
 [7/7] write-failure rollbacks: 16/16 restored bit-exact
-  libJit_fx3_x36.so   16064 B  sha256=1d5eb875afca67c48403c01002b58d403c8b5deb402da6e262405597b0e95452
-  libJit_fx3_x37.so   17664 B  sha256=70e8409c03c0eb3ba23928abd1108266e57263dde1f0657fac6743ea23565c51
-  libJit_fx3_x38.so   17712 B  sha256=cb961d5c1d0e910b90f970c609291d6558c839249dddc9c4dc2070376aafe88f
+  libJit_fx3_x36.so   17552 B  sha256=87fe34450080839e66bae0e0b32c8a2c5e1bb6fe25a919cc869d820dd9542357
+  libJit_fx3_x37.so   19184 B  sha256=6dc32f7d637b784a1a8527dc37444e1263a8768e09bbbf2e297df98af61b2687
+  libJit_fx3_x38.so   19296 B  sha256=92fa8b608fd9fc660acaf3f37740048fcd5052981b500e13b8504b665a8997d4
 7 checks passed, 0 failed
