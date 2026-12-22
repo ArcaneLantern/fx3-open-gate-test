@@ -151,8 +151,8 @@ WRITE_STEPS = {
     "b16": ("libJit_fx3_b16.so", "f891244c302d1003644e9ad396272cf0cd3bccf57e9f6e8ae65287962c591476", "apply ddxbase_fx3_v1 step 2 (1 single atomic commit word at 0x79655c)"),
     "b17": ("libJit_fx3_b17.so", "ed58d100b977e0eca7bb09368be867f3f1c21ffd40844fd9a1a74260215d65b2", "put back ddxbase_fx3_v1 step 1 (1 single atomic commit word at 0x79655c back to stock)"),
     # Higher bitrates 200/300 Mbps for 4K Long-GOP (hbr_fx3_v1 / og_highbitrate_fx3_v1; offline-emulated only, NOT yet run on physical FX3 / FX3A hardware; port of hardware-proven ZV-E1 PR #38)
-    "E19": ("libJit_fx3_E19.so", "e251777bf2c8716272a23d5da3ae8f787f226be0386e261f7194729170f6faa7", "apply higher bitrates hbr_fx3_v1 (200/300 Mbps for 40 4K Long-GOP profiles, 23.98p/25p/29.97p: 160 av-cam.bin data sites, 0 code sites; offline-emulated only)"),
-    "E20": ("libJit_fx3_E20.so", "76fe106d2487429cae09a69641f8a680d1466f8a56769fcd7171b24a7c0862e0", "put back higher bitrates hbr_fx3_v1"),
+    "E19": ("libJit_fx3_E19.so", "6714783a56cb88b14d0dfc7e47c5e21f00c6f14045242ec0f0ada364a3486c07", "apply higher bitrates hbr_fx3_v1 (200/300 Mbps for 40 4K Long-GOP profiles, 23.98p/25p/29.97p: 160 av-cam.bin data sites, 0 code sites; offline-emulated only)"),
+    "E20": ("libJit_fx3_E20.so", "48e73ab28275a74eb6eb243c5c18b41a37d8323ccb5aa118dccbfcbfc8fa30f5", "put back higher bitrates hbr_fx3_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 # This body's facts for WHAT THIS SAYS, the last lines of a check and a dump (what_it_says.py). The camera's own stop ("FW: S-Ele Refresh ng force
