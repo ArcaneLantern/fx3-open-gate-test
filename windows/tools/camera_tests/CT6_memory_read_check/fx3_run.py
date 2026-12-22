@@ -152,9 +152,9 @@ WRITE_STEPS = {
     "b17": ("libJit_fx3_b17.so", "ed58d100b977e0eca7bb09368be867f3f1c21ffd40844fd9a1a74260215d65b2", "put back ddxbase_fx3_v1 step 1 (1 single atomic commit word at 0x79655c back to stock)"),
     # p36 / p37 / p38: PAL 25p HEVC 4:2:2 10-bit (pal25_hevc_422_fx3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE).
     # Changes appFw.so PT_LOAD[0] XAVC S 4K 4:2:2 10-bit VPC 2 -> 7 (mov w0, #2 -> mov w0, #7) via COW mprotect + I/D-cache sync.
-    "p36": ("libJit_fx3_p36.so", "88794630431da35ef554f5293e316920b51104ac7d140dd26730147079b01860", "check (read-only) pal25_hevc_422_fx3_v1: 5 appFw.so guards + 2 VPC sites; zero writes (OFFLINE-EMULATED ONLY)"),
-    "p37": ("libJit_fx3_p37.so", "3fdec1e5faf9736d72d3287a5dfc3aa8ff2c84a3d6618d32b1eae391ad3afe43", "apply pal25_hevc_422_fx3_v1 (XAVC S 4K 25p 4:2:2 10-bit 140M -> HEVC 4:2:2 10-bit via COW mprotect; OFFLINE-EMULATED ONLY)"),
-    "p38": ("libJit_fx3_p38.so", "840f30cd849345e0d41bb27771f715223d8fdb84264740220dfcefb609ce9163", "put back pal25_hevc_422_fx3_v1 (restore appFw.so VPC 7 -> 2)"),
+    "p36": ("libJit_fx3_p36.so", "de3d6ec823459f0674a08d53f98c67537fc635ed224508d654488b2e26402ca6", "check (read-only) pal25_hevc_422_fx3_v1: 5 appFw.so guards + 2 VPC sites; zero writes (OFFLINE-EMULATED ONLY)"),
+    "p37": ("libJit_fx3_p37.so", "dcd76299fb3aafe0ef49b3c1f0b3e2af39fb0127d8d63c28065cc6d2e22bccf8", "apply pal25_hevc_422_fx3_v1 (XAVC S 4K 25p 4:2:2 10-bit 140M -> HEVC 4:2:2 10-bit via COW mprotect; OFFLINE-EMULATED ONLY)"),
+    "p38": ("libJit_fx3_p38.so", "7d9e8f14269159463b9f7351b0ae5f954e9102a1ac03da00f343fe65f04572cb", "put back pal25_hevc_422_fx3_v1 (restore appFw.so VPC 7 -> 2)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 # This body's facts for WHAT THIS SAYS, the last lines of a check and a dump (what_it_says.py). The camera's own stop ("FW: S-Ele Refresh ng force

@@ -39,9 +39,9 @@ except ImportError:
 
 EXPECTED_APPFW_SHA256 = "545c5053a74e04ffbf2bbaaf80f558092dd545ed2298b2395ca547dbba58290f"
 EXPECTED_HASHES = {
-    "p36": ("libJit_fx3_p36.so", "88794630431da35ef554f5293e316920b51104ac7d140dd26730147079b01860"),
-    "p37": ("libJit_fx3_p37.so", "3fdec1e5faf9736d72d3287a5dfc3aa8ff2c84a3d6618d32b1eae391ad3afe43"),
-    "p38": ("libJit_fx3_p38.so", "840f30cd849345e0d41bb27771f715223d8fdb84264740220dfcefb609ce9163"),
+    "p36": ("libJit_fx3_p36.so", "de3d6ec823459f0674a08d53f98c67537fc635ed224508d654488b2e26402ca6"),
+    "p37": ("libJit_fx3_p37.so", "dcd76299fb3aafe0ef49b3c1f0b3e2af39fb0127d8d63c28065cc6d2e22bccf8"),
+    "p38": ("libJit_fx3_p38.so", "7d9e8f14269159463b9f7351b0ae5f954e9102a1ac03da00f343fe65f04572cb"),
 }
 
 CONV_SLICE = (
