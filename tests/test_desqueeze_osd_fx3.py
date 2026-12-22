@@ -72,13 +72,11 @@ DRIVE_MODE_ADDR = 0x0127B520
 
 
 def find_cpapp():
-    env = os.environ.get("FX3_CPAPP")
-    if env and Path(env).is_file():
-        return Path(env)
-    cand = (
-        Path.home()
-        / ".paradev/fw_new/k1/firmware.tar_unpacked/0700_part_image/dev/nflasha8_unpacked/cpapp-b.bin"
-    )
+    for var in ("FX3_CPAPP_B", "FX3_CPAPP"):
+        env = os.environ.get(var)
+        if env and Path(env).is_file():
+            return Path(env)
+    cand = ROOT / "windows/work/extracted/fx3_702/0700_part_image/dev/nflasha8_unpacked/cpapp-b.bin"
     return cand if cand.is_file() else None
 
 

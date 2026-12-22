@@ -42,10 +42,11 @@ HELPER_DIR = REPO / "windows/tools/camera_tests/CT6_memory_read_check/helper"
 
 
 def default_cpapp() -> Path:
-    env = os.environ.get("FX3_CPAPP")
-    if env:
-        return Path(env)
-    return Path.home() / ".paradev/fw_new/k1/firmware.tar_unpacked/0700_part_image/dev/nflasha8_unpacked/cpapp-b.bin"
+    for var in ("FX3_CPAPP_B", "FX3_CPAPP"):
+        env = os.environ.get(var)
+        if env:
+            return Path(env)
+    return REPO / "windows/work/extracted/fx3_702/0700_part_image/dev/nflasha8_unpacked/cpapp-b.bin"
 
 
 def find_zig_cc():
