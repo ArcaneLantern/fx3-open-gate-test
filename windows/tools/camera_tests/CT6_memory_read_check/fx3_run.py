@@ -152,9 +152,9 @@ WRITE_STEPS = {
     "b17": ("libJit_fx3_b17.so", "ed58d100b977e0eca7bb09368be867f3f1c21ffd40844fd9a1a74260215d65b2", "put back ddxbase_fx3_v1 step 1 (1 single atomic commit word at 0x79655c back to stock)"),
     # F18 / F19 / F20: card-speed check of movie recording removed (libmpr.so RateCheck::GetMediaTransferRateInh: 2 NOPs).
     # Offline-emulated only, NOT yet run on physical FX3 7.02 hardware (hardware-proven on ZV-E1 #32 and FX30). Targets FX3 7.02 (FX3A 2.02 is cleanly refused by ELF-header guard).
-    "F18": ("libJit_fx3_F18.so", "cc1c3332635b0db2cc62f76787857ebb0cd78a9560c19f8700a0e9b47ae93bcc", "check (read-only) cardspeed_off_fx3_v1: libmpr.so check and both sites, no write"),
-    "F19": ("libJit_fx3_F19.so", "952ee5b2d177a18831e1ef2767b30bf4ead5dbba38c6fe55d9ab745afd695f02", "apply cardspeed_off_fx3_v1 (movie card-speed check off; 2 NOPs in libmpr.so; offline-emulated only)"),
-    "F20": ("libJit_fx3_F20.so", "3ee80bc9b9ea9267b27b6eafc6b995ad1e5841c52973780db22996b4cf7e6c68", "put back cardspeed_off_fx3_v1"),
+    "F18": ("libJit_fx3_F18.so", "1a0536226acd2482df9b4af7c6e55684258ebd3aff3ae1d753e5c8025548a5f7", "check (read-only) cardspeed_off_fx3_v1: libmpr.so check and both sites, no write"),
+    "F19": ("libJit_fx3_F19.so", "929034c569912e16ef146a25c0f79a861977b54394427ccc651c3fd51458de58", "apply cardspeed_off_fx3_v1 (movie card-speed check off; 2 NOPs in libmpr.so; offline-emulated only)"),
+    "F20": ("libJit_fx3_F20.so", "055bd28c46c67b7d1a398530e57bd09a38bdbb878a413ac062cf7418f532b19b", "put back cardspeed_off_fx3_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 # This body's facts for WHAT THIS SAYS, the last lines of a check and a dump (what_it_says.py). The camera's own stop ("FW: S-Ele Refresh ng force
