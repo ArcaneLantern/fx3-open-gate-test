@@ -51,9 +51,9 @@ import fx3_run  # noqa: E402
 
 
 EXPECTED_HASHES = {
-    "w36": ("libJit_fx3_w36.so", "57f36e6812c3298c3fce1abe569d40bf7221064e917a7d3bae9a303bf075ff81"),
-    "w37": ("libJit_fx3_w37.so", "40c7d1d1dce84884e5c9f510c4b3d71e0611f6a68251e74652997a32bf5f7f32"),
-    "w38": ("libJit_fx3_w38.so", "90c320c60bbd420e33c0a8e2d581b479dccafea543d7c05f679a3e7b7b4d6bce"),
+    "w36": ("libJit_fx3_w36.so", "159325eab303a82a4f5a6309ae17bddb2d6cd69076cc2e17e5c0465bb94fccb7"),
+    "w37": ("libJit_fx3_w37.so", "8b8cc46907ba3c9ee7f3513bd618b845e9b2269be7dd37637c243dec90b240f4"),
+    "w38": ("libJit_fx3_w38.so", "fd96c0eb694640fb546aa8a3ceaa085f326689f6c532ee488f4e339bb7e6159f"),
 }
 
 EXPECTED_APPFW_SHA256 = "545c5053a74e04ffbf2bbaaf80f558092dd545ed2298b2395ca547dbba58290f"
@@ -162,6 +162,7 @@ def _emulate_pb_elf(
     so_path: Path,
     appfw_mem: bytearray,
     dirty_guard: bool = False,
+    maps_override: bytes | None = None,
 ) -> str:
     mu = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
     mu.mem_map(ELF_BASE, 0x20000)
@@ -190,7 +191,7 @@ def _emulate_pb_elf(
             if val:
                 init_arr.append(val)
 
-    maps_bytes = f"{AP_BASE:x}-{AP_END:x} r-xp 00000000 00:00 1 /usr/lib/appFw.so\n".encode("ascii")
+    maps_bytes = maps_override if maps_override is not None else f"{AP_BASE:x}-{AP_END:x} r-xp 00000000 00:00 1 /usr/lib/appFw.so\n".encode("ascii")
     guard_mem = bytearray(appfw_mem)
     if dirty_guard:
         guard_mem[DIRTY_GUARD_ADDR] ^= 0xFF
@@ -463,3 +464,21 @@ def test_real_fx3_appfw_if_present():
 
     start, end, expected_slice = CALLER_SLICE
     assert raw[start:end] == expected_slice
+
+
+@pytest.mark.skipif(not HAS_EMU, reason="unicorn/pyelftools not installed")
+def test_unicorn_split_vma_roundtrip():
+    """Simulate Linux 4.9 splitting appFw.so into r--p + r-xp VMAs."""
+    w36 = HELPER_DIR / "libJit_fx3_w36.so"
+    w37 = HELPER_DIR / "libJit_fx3_w37.so"
+    w38 = HELPER_DIR / "libJit_fx3_w38.so"
+    split_maps = (
+        f"{AP_BASE:x}-{AP_BASE + 0x1000:x} r--p 00000000 00:00 1 /usr/lib/appFw.so\n"
+        f"{AP_BASE + 0x1000:x}-{AP_END:x} r-xp 00001000 00:00 1 /usr/lib/appFw.so\n"
+    ).encode("ascii")
+    appfw_mem = _make_fake_appfw_mem()
+    assert "verdict: READY" in _emulate_pb_elf(w36, appfw_mem, maps_override=split_maps)
+    assert "DONE: every site holds the target bytes (apply)" in _emulate_pb_elf(w37, appfw_mem, maps_override=split_maps)
+    assert appfw_mem[PATCH_ADDR : PATCH_ADDR + 4] == PATCH_NEW
+    assert "DONE: every site holds the target bytes (put back)" in _emulate_pb_elf(w38, appfw_mem, maps_override=split_maps)
+    assert appfw_mem[PATCH_ADDR : PATCH_ADDR + 4] == PATCH_OLD

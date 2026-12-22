@@ -150,9 +150,9 @@ WRITE_STEPS = {
     "a17": ("libJit_fx3_a17.so", "aba04d0b63625843460022289353550cd9c579d859791c8a3b0746db9f490178", "put back ddxbase_fx3_v1 step 2 (zero 39 cave words at 0xacaf40..0xacafdc)"),
     "b16": ("libJit_fx3_b16.so", "f891244c302d1003644e9ad396272cf0cd3bccf57e9f6e8ae65287962c591476", "apply ddxbase_fx3_v1 step 2 (1 single atomic commit word at 0x79655c)"),
     "b17": ("libJit_fx3_b17.so", "ed58d100b977e0eca7bb09368be867f3f1c21ffd40844fd9a1a74260215d65b2", "put back ddxbase_fx3_v1 step 1 (1 single atomic commit word at 0x79655c back to stock)"),
-    "w36": ("libJit_fx3_w36.so", "57f36e6812c3298c3fce1abe569d40bf7221064e917a7d3bae9a303bf075ff81", "check (read-only) brightmag_fx3_v1 (focus magnification during Bright Monitoring)"),
-    "w37": ("libJit_fx3_w37.so", "40c7d1d1dce84884e5c9f510c4b3d71e0611f6a68251e74652997a32bf5f7f32", "apply brightmag_fx3_v1 (allow Focus Magnifier + MF Assist during Bright Monitoring)"),
-    "w38": ("libJit_fx3_w38.so", "90c320c60bbd420e33c0a8e2d581b479dccafea543d7c05f679a3e7b7b4d6bce", "put back brightmag_fx3_v1 (restore stock Bright Monitoring focus-magnification block)"),
+    "w36": ("libJit_fx3_w36.so", "159325eab303a82a4f5a6309ae17bddb2d6cd69076cc2e17e5c0465bb94fccb7", "check (read-only) brightmag_fx3_v1 (focus magnification during Bright Monitoring)"),
+    "w37": ("libJit_fx3_w37.so", "8b8cc46907ba3c9ee7f3513bd618b845e9b2269be7dd37637c243dec90b240f4", "apply brightmag_fx3_v1 (allow Focus Magnifier + MF Assist during Bright Monitoring)"),
+    "w38": ("libJit_fx3_w38.so", "fd96c0eb694640fb546aa8a3ceaa085f326689f6c532ee488f4e339bb7e6159f", "put back brightmag_fx3_v1 (restore stock Bright Monitoring focus-magnification block)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 # This body's facts for WHAT THIS SAYS, the last lines of a check and a dump (what_it_says.py). The camera's own stop ("FW: S-Ele Refresh ng force
