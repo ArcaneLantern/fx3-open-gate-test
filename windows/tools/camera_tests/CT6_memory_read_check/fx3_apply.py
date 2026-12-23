@@ -113,22 +113,39 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          "realrows": ("H5", "L16", "L19"), "realrows-putback": ("L20", "L17", "H6"),
          # Open-gate dead/hot-pixel fix (ddxbase_fx3_v1; offline-emulated only, NOT yet run on a physical FX3 / FX3A)
          "ddxbase-check": ("b15",), "ddxbase": ("b15", "a16", "b16"), "ddxbase-putback": ("b17", "a17"),
-         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
+         # the temporal step (V16, nrvoff_fx3_v1) of kits before 1.5 is NOT applied any more: its byte 0x1435ce3 lies in the block the camera saves (0x1435c36, item 0x30072),
+         # so a battery pull does not undo it. V17 puts it back; clear-temporal-nr-setting is V17 alone (README, The saved noise reduction setting)
+         "nr-off": ("Y16",), "nr-putback": ("Y17", "V17"), "clear-temporal-nr-setting": ("V17",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
+CLEAR_NRV = "clear-temporal-nr-setting"
+CLEAR_NRV_LINES = [
+    "The noise reduction steps of kits before 1.5 also switched TEMPORAL noise reduction off (V16), with one byte that the camera SAVES. Taking the",
+    "  battery out does not undo it: a camera that ever had 'noise reduction off' from such a kit may still record without it.",
+    "  V17 writes that byte back to the camera's own 0, and only if it reads 1. If it is 0 already it says NOTHING TO DO.",
+    "  Emulated only: we know of no run of this step on an FX3 or FX3A."]
+NRV_SAVE_LINES = [
+    "The saved temporal noise reduction switch (V17): if that step said NOTHING TO DO, it was at the camera's own value and you are finished.",
+    "If it said DONE, the camera still has to save the new value:",
+    "  1. Unplug USB. Go to Movie (MODE button) and leave the live view running for about 20 seconds.",
+    "  2. Open the MENU, change any one setting and change it back. Then take one still photo.",
+    "  3. Switch the camera off with the POWER SWITCH and wait 10 seconds.",
+    "  4. To check: take the battery out for 10 seconds, put it back, switch on, and run clear_temporal_nr_setting. It must say NOTHING TO DO.",
+    "     If it says DONE again, the old value had come back: repeat 1 to 4.",
+    "  (On an A7 IV this made another byte of the same block stay cleared; switching off and on alone did not.)"]
 DDX_STATES = ("ddxbase-check", "ddxbase", "ddxbase-putback")
 SI_STATES = ("apply", "putback", "realrows", "realrows-putback")                                  # the states with the XAVC S-I step (3840x2560 output)
 FIT_4224 = fx3_run.FIT_4224
 
 
-def nr_steps(applying, nr_off, nrv_off, nrs_off, lim28_off, standalone=False):
-    """Noise-reduction steps in apply (forward) or put-back (reverse) order; spatial + LIM28 share Z16/Z17."""
-    any_flag = nr_off or nrv_off or nrs_off or lim28_off
-    nrv = nrv_off or nr_off or (standalone and not any_flag)
+def nr_steps(applying, nr_off, nrs_off, lim28_off, standalone=False):
+    """Noise-reduction steps in apply (forward) or put-back (reverse) order; spatial + LIM28 share Z16/Z17. The put back of the whole
+    set (no single switch named, or --nr-off) ends with V17, for a camera that had the temporal step of a kit before 1.5."""
+    any_flag = nr_off or nrs_off or lim28_off
     nrs = nrs_off or nr_off or (standalone and not any_flag)
     lim = lim28_off
-    seq = (("V16",) if nrv else ()) + (("Z16",) if (nrs and lim) else ("Y16",) if nrs else ("U16",) if lim else ())
-    return seq if applying else tuple(k[:-2] + "17" for k in reversed(seq))
+    seq = ("Z16",) if (nrs and lim) else ("Y16",) if nrs else ("U16",) if lim else ()
+    return seq if applying else tuple(k[:-2] + "17" for k in seq) + (("V17",) if nr_off or (standalone and not any_flag) else ())
 RUNNER = HERE / "fx3_run.py"
 LISTER = HERE.parent / "CT1_usb_first_contact" / "ct1_stage2_service.py"
 STILL = "a still-image mode (press MODE, choose Program Auto, Aperture Priority, Shutter Priority or Manual Exposure with the control wheel, press its centre)"
@@ -405,8 +422,7 @@ def main():
     ap.add_argument("--no-meta", action="store_true", help="with apply: the first kit's encoder step (N19), whose MP4 headers keep saying 3840x2160")
     ap.add_argument("--only-24p", action="store_true", help="with apply: the earlier sensor step (O5: 24p only, NTSC only; the one that ran on FX3s) for L5")
     ap.add_argument("--rate300", action="store_true", help="with apply4224 or putback4224: the encoder step R19 / R20, whose 100M record settings record at 300 Mbps")
-    ap.add_argument("--nr-off", action="store_true", help="disable temporal 3DNR (V16/V17) and spatial NR (Y16/Y17) in video")
-    ap.add_argument("--nrv-off", action="store_true", help="disable temporal 3DNR (V16/V17) in video")
+    ap.add_argument("--nr-off", action="store_true", help="disable spatial NR (Y16/Y17) in video; with a put back also the put back of the temporal step of kits before 1.5 (V17)")
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
     ap.add_argument("--ddxbase", action="store_true", help="with an open-gate apply/putback: include ddxbase_fx3_v1 open-gate dead/hot-pixel fix (b15/a16/b16 apply, b17/a17 putback; offline-emulated only, NOT yet run on a physical FX3 / FX3A)")
@@ -427,7 +443,9 @@ def main():
         raise SystemExit("--only-24p goes with apply (the put back L6 puts back either sensor step). Nothing was sent.")
     if a.ddxbase and not state:
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
-    any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
+    any_nr = a.nr_off or a.nrs_off or a.lim28_off
+    if a.what == CLEAR_NRV and (any_nr or a.ddxbase):
+        raise SystemExit("%s goes alone: leave out the other steps' options. Nothing was sent." % CLEAR_NRV)
     if any_nr and a.what == "ddxbase-check":
         raise SystemExit("ddxbase-check is read-only; NR flags apply to write forms only. Nothing was sent.")
     if a.no_meta:
@@ -446,9 +464,9 @@ def main():
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.what in NR_STATES:
-        steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
+        steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
-        extra_nr = nr_steps(applying, a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=False)
+        extra_nr = nr_steps(applying, a.nr_off, a.nrs_off, a.lim28_off, standalone=False)
         steps = steps + extra_nr if applying else extra_nr + steps
     closing = a.what in APPLIES or a.what == "screen"  # the closing read-only session in Movie: only after the open-gate or screen steps
     new_state = a.what in ("apply4224", "realrows")
@@ -493,7 +511,7 @@ def main():
     if a.what == "ddxbase-check":
         say("This is READ-ONLY (zero memory writes): it checks all 4 guards, 39 cave words and 1 commit word of ddxbase_fx3_v1.")
     else:
-        say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+        say("This WRITES into the running camera's memory (not its firmware%s)." % ("; V17 changes a switch that the camera saves" if "V17" in steps else ", not its settings"))
     if a.what in DDX_STATES or a.ddxbase:
         say("OPEN-GATE DEAD/HOT-PIXEL FIX (ddxbase_fx3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON A PHYSICAL FX3 OR FX3A.")
         say("  The identical IMX510 mechanism was hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#34).")
@@ -516,6 +534,9 @@ def main():
         say("This test RAN on an NTSC FX3 (issue 11: records, plays, live view right). Only its first step (H5) differs from the default state.")
     elif a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
+    elif "V17" in steps:
+        for line in CLEAR_NRV_LINES:
+            say(line)
     elif a.what in DDX_STATES:
         pass
     elif applying:
@@ -527,6 +548,8 @@ def main():
         say("It has to follow an apply of this kit.")
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. On the A7S III the power switch did too:")
     say("so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
+    if "V17" in steps:
+        say("(One exception: the camera keeps the temporal noise reduction switch, whatever you do with the battery. See above.)")
     if a.what in ("playback", "playback-putback"):
         say("Before you go on: a charged battery, %s, and the camera NOT in playback (no clip open)." % STILL)
     elif a.what in APPLIES:
@@ -579,9 +602,12 @@ def main():
             raise SystemExit(1)
     say()
     say("All %d steps passed (%s)." % (len(steps), a.what))
-    if any(k[0] in "VYUZ" for k in steps):
+    if any(k[0] in "YUZ" for k in steps):
         say("Noise reduction levers %s: %s. A cold boot (battery out for 10 seconds) or putback returns them to stock."
-            % ("applied" if applying else "put back", ", ".join(k for k in steps if k[0] in "VYUZ")))
+            % ("applied" if applying else "put back", ", ".join(k for k in steps if k[0] in "YUZ")))
+    if "V17" in steps:
+        for line in NRV_SAVE_LINES:
+            say(line)
     if any(k in ("a16", "b16", "a17", "b17") for k in steps):
         say("Open-gate dead/hot-pixel fix (ddxbase_fx3_v1) %s. Put back with ddxbase-putback or a 10-second battery pull."
             % ("applied" if applying else "put back"))

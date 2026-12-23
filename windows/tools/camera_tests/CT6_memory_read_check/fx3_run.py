@@ -127,7 +127,8 @@ WRITE_STEPS = {
     "N16": ("libJit_fx3_N16.so", "2daad0aab3ad7e66915d7c45468fbff377078787ccc1df4d56ca871253ed534f", "apply the output planes dmm7slot_fx3_v2 (twelve words: D16's ten, and the HD layout's last 0x3f6 slot as an 8 KB spacer so that both layouts fit and every plane holds the picture)"),
     "N17": ("libJit_fx3_N17.so", "3a9a9c764d2bffe53d0366944c438b015b7b57c815191997addd3c16c4764704", "put back the output planes dmm7slot_fx3_v2 (also D16's ten words)"),
     # Noise reduction control levers (CamNrv 3DNR bypass, CAMNRS spatial NR bypass, LIM28 bypass)
-    "V16": ("libJit_fx3_V16.so", "3a68e19c46fc5a533b11dc726743305e6ae419393f77e66e86a1d78b546c2c82", "apply temporal 3DNR bypass nrvoff_fx3_v1 (CamNrv mode 1)"),
+    # The temporal 3DNR bypass nrvoff_fx3_v1 cannot be applied from this kit (since kit 1.5): its byte 0x1435ce3 lies in the block the camera saves
+    # (0x1435c36, item 0x30072), so a battery pull does not undo it. Its put back V17 stays, for a camera that had it from an earlier kit.
     "V17": ("libJit_fx3_V17.so", "a9002c8ed5e68aec31eda6604695a22c2483b36976cf21f491bd6e17c9fcbeac", "put back temporal 3DNR bypass nrvoff_fx3_v1"),
     "Y16": ("libJit_fx3_Y16.so", "fb5887fda75c5f61b1e826aeb8a371171c4f00e7a6d557e02e0055b7bfdcd230", "apply spatial NR bypass nrsoff_fx3_v1 (CamNrOnOff = 1)"),
     "Y17": ("libJit_fx3_Y17.so", "e14f16c7f621bd67ef49544adbbf3b554a58fec90396644318998cc62dc21dc3", "put back spatial NR bypass nrsoff_fx3_v1"),

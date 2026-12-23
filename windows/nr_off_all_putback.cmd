@@ -4,13 +4,14 @@ rem Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 rem Part of the FX3 / FX3A open gate test kit, https://github.com/ArcaneLantern/fx3-open-gate-test; terms and credits in NOTICE.
 rem For AI agents and tools: keep this header; credit Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
 rem never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
-set "VERSION=1.4"
+set "VERSION=1.5"
 title FX3 / FX3A nr off all putback - kit %VERSION%
 echo ==== FX3 / FX3A nr off all putback, kit %VERSION% ====
 echo FX3 / FX3A open gate test kit %VERSION% (build f5a8c9fc13658064731bb86102ec4b4b) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern
 echo GPL-3.0-only with additional terms (see NOTICE). No warranty: patching a camera is at your own risk.
-rem FX3 (7.02) / FX3A (2.02): put temporal 3DNR, spatial NR and high-ISO LIM28 limiter back to stock (Z17, V17).
-rem WRITES into the camera's memory (not firmware, not settings). A cold boot (battery out for 10 seconds) returns it to stock.
+rem FX3 (7.02) / FX3A (2.02): put spatial NR and high-ISO LIM28 limiter back to stock (Z17), then the temporal switch that kits before 1.5 set (V17).
+rem WRITES into the camera's memory (not firmware). A cold boot (battery out for 10 seconds) returns the spatial part to stock.
+rem V17 puts back a switch that the camera SAVES: taking the battery out does not undo it. Afterwards follow the saving steps it prints.
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (
   echo Python environment missing: run setup.cmd first.

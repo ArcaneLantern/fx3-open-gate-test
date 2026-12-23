@@ -1,5 +1,7 @@
 # FX3 / FX3A open gate: test kit (FX3 7.02 & FX3A 2.02)
 
+> **Kits before 1.5: if you ever used the noise reduction off option, clear one setting the camera saved.** Taking the battery out does not undo it. See [The saved noise reduction setting](#the-saved-noise-reduction-setting-clear-it-once-kit-15).
+
 <p><b>Open gate works on the FX3 (two testers, 2026-11-24) and supports the FX3A on firmware 2.02 (verified against FX3A 2.02 firmware; not yet run on a physical FX3A with this kit).</b> This kit is the A7S III open-gate kit ported to the Sony FX3 (ILME-FX3) firmware 7.02 and FX3A (ILME-FX3A) firmware 2.02. It records a true 3840 × 2560 picture of the whole sensor area at 23.98p (and, new, at 29.97p in NTSC and 25p in PAL), shows it at 3:2 on the rear screen, and sets the camera's own De-Squeeze Display for it. The patch only writes to the camera's memory.</p>
 
 **Where it stands (2026-11-26):**
@@ -57,8 +59,12 @@
 | `playback_fix_putback.cmd` | Puts the playback step back | Yes: memory only |
 | `ddxbase_apply.cmd` | **Optional, offline-emulated only (NOT yet run on a physical FX3 / FX3A).** Open-gate dead/hot-pixel fix (`ddxbase_fx3_v1`: `b15` check, `a16` cave, `b16` commit word). Can also be combined via `--ddxbase` | **Yes: memory only** |
 | `ddxbase_putback.cmd` | Puts `ddxbase_fx3_v1` back (`b17` commit word first, then `a17` cave zeroed) | Yes: memory only |
+| `nr_off_apply.cmd` | Optional: switches the camera's spatial noise reduction off in video. Since kit 1.5 it leaves the temporal noise reduction alone, because the camera saves that switch | **Yes: memory only** |
+| `nr_off_all_apply.cmd` | The same, and the high-ISO limiter (LIM28) off too | **Yes: memory only** |
+| `nr_off_putback.cmd`, `nr_off_all_putback.cmd` | Put them back, and the temporal switch of kits before 1.5 | Yes: memory only, except the temporal switch, which the camera saves |
+| `clear_temporal_nr_setting.cmd` | **New in kit 1.5, emulated only.** Clears the temporal noise reduction switch that earlier kits and the phone app left in the camera's saved settings | Yes: one byte, only if it was set. The camera saves it |
 
-Nothing in this kit writes to the camera's firmware or to its settings.
+Nothing in this kit writes to the camera's firmware or changes a setting that the camera saves. Kits before 1.5 did change one: see [The saved noise reduction setting](#the-saved-noise-reduction-setting-clear-it-once-kit-15).
 
 ## One USB connection, and the desktop window (2026-11-29, not run on an FX3 yet)
 
@@ -243,6 +249,23 @@ The open-gate state is not needed for it, and the open-gate apply and put back l
 5. Put it back with `windows/playback_fix_putback.cmd`, or pull the battery.
 
 Please send the `camera_private` folder (the step's report includes the processors' cache type) and what each clip did.
+
+## The saved noise reduction setting: clear it once (kit 1.5)
+
+**If you ever ran `nr_off_apply` or `nr_off_all_apply` from a kit before 1.5, or ticked "Temporal NR off (3DNR)" in the phone app, do this once:**
+
+1. Take the battery out for 10 seconds, put it back, and switch on in stills mode.
+2. Run `windows/clear_temporal_nr_setting.cmd`, `macos/clear_temporal_nr_setting.command` or `linux/clear_temporal_nr_setting.sh`. In the desktop window it is "Clear the saved temporal noise reduction switch". If it says NOTHING TO DO, you are finished.
+3. If it wrote the value, the camera still has to save it: unplug USB. Go to Movie and leave the live view running for about 20 seconds. Open the menu, change any one setting and change it back. Take one still photo. Then switch the camera off **with the power switch** and wait 10 seconds.
+4. To check: take the battery out for 10 seconds, switch on, and run it once more. It must say NOTHING TO DO. If it wrote the value again, the old one had come back: repeat step 3.
+
+**Why.** Those options also switched the camera's temporal noise reduction off, with one byte in a block of settings that the camera saves itself and loads at every start. So **taking the battery out does not undo it**, although earlier kits said it did: the camera may go on recording without temporal noise reduction (more grain, most visible at high ISO).
+
+**What changed in kit 1.5.** This kit no longer sets that byte. The noise reduction option now switches off only the spatial part (and the high-ISO limiter, if you choose it). Those switches lie outside the areas the camera saves: taking the battery out undoes them. The clearing step writes 0 only if the byte reads 1, and nothing in any other case.
+
+**The phone app published so far still has the "Temporal NR off (3DNR)" box.** Leave it off, and use a computer for the clearing: the app does not tell you how to make the camera save it.
+
+The clearing step is **emulated only**: we know of no run on an FX3 or FX3A yet. If you run it, please tell us what it said the first and the second time.
 
 ## If something stops
 
