@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# Part of the FX3 / FX3A open gate test kit, https://github.com/ArcaneLantern/fx3-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 """Emulated check of the FX3's encoder steps for 29.97p (2026-11-26): `ogfile2560_hs_s_fx3_v3` (L19: XAVC HS 4K and XAVC S 4K at 23.98p, 25p and
 29.97p, MP4 header heights) and `ogfilesi2560_fx3_v2` (I19: XAVC S-I 4K at the same three rates), both from build/build_ogfile.py /
 build_ogfile_si.py --rate30, run on the FX3 7.02's own av-cam and libmpr code (the functions build/emu_ogfilesi_fx3.py locates).

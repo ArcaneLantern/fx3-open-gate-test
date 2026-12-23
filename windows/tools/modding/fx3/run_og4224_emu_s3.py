@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# Part of the FX3 / FX3A open gate test kit, https://github.com/ArcaneLantern/fx3-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 """A7S III 5.01: function-level emulation of the 4224x2816 encoder-side designs, stock against changed, in the A7S III's own av-cam.bin and
 libmpr.so (2026-11-28). The changes are applied in emulated memory only. Nothing here is hardware; nothing was run on a camera.
 

@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# Part of the FX3 / FX3A open gate test kit, https://github.com/ArcaneLantern/fx3-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 """Build the FX3 7.02 coprocessor design `ogsq_fx3_v2`: open gate at 23.98p / 24p (drive mode 0x8c0, as `ogsq_fx3_v1`) AND at 29.97p / 25p
 (drive mode 0x820), with the stored records of both modes in their NTSC (60 Hz) and PAL (50 Hz) forms.
 

@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# Part of the FX3 / FX3A open gate test kit, https://github.com/ArcaneLantern/fx3-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 """Emulated check of the FX3's XAVC S-I 4K open-gate step `ogfilesi2560_fx3_v1` (build/build_ogfile_si.py --build fx3_702), on the FX3 7.02's
 own code, in the state it is applied on (the kit's L19, ogfile2560_hs_s_fx3_v2, applied first in emulated memory). 2026-11-25.
 

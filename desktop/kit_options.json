@@ -3,6 +3,10 @@
  "kit": "FX3 / FX3A",
  "title": "FX3 / FX3A open gate",
  "subtitle": "FX3 7.02 & FX3A 2.02 · memory only: a cold boot (battery out for 10 seconds) returns the camera to stock",
+ "kit_name": "FX3 / FX3A open gate test kit",
+ "kit_version": "1.4",
+ "kit_build": "f5a8c9fc13658064731bb86102ec4b4b",
+ "contributors": "jeromykovatana, Seibeltron, Maximapple, Mininoob, SamuelAleks, JaySNL, ProjectFaceroll, leogenot (macOS layer), gsaintmartin (Linux layer); details in NOTICE",
  "apply": "windows/tools/camera_tests/CT6_memory_read_check/fx3_apply.py",
  "sessions": "windows/camera_private",
  "python": {
