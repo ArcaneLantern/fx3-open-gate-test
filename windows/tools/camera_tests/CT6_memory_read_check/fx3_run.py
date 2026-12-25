@@ -150,6 +150,11 @@ WRITE_STEPS = {
     "a17": ("libJit_fx3_a17.so", "aba04d0b63625843460022289353550cd9c579d859791c8a3b0746db9f490178", "put back ddxbase_fx3_v1 step 2 (zero 39 cave words at 0xacaf40..0xacafdc)"),
     "b16": ("libJit_fx3_b16.so", "f891244c302d1003644e9ad396272cf0cd3bccf57e9f6e8ae65287962c591476", "apply ddxbase_fx3_v1 step 2 (1 single atomic commit word at 0x79655c)"),
     "b17": ("libJit_fx3_b17.so", "ed58d100b977e0eca7bb09368be867f3f1c21ffd40844fd9a1a74260215d65b2", "put back ddxbase_fx3_v1 step 1 (1 single atomic commit word at 0x79655c back to stock)"),
+    # x36 / x37 / x38: scoped 3:2 NRT XML sidecar (.rela.dyn cave 0x6ecc0 + hook 0x25027c) + Long-GOP AVC level fix (0x21fb0c) in libmpr.so (xml3x2_fx3_v1, contrib/fx3/xml3x2).
+    # Offline-emulated only (NOT yet run on a physical FX3 / FX3A); identical mechanism hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#35).
+    "x36": ("libJit_fx3_x36.so", "87fe34450080839e66bae0e0b32c8a2c5e1bb6fe25a919cc869d820dd9542357", "check (read-only) xml3x2_fx3_v1: 7 guards and 8 sites in libmpr.so; no write"),
+    "x37": ("libJit_fx3_x37.so", "6dc32f7d637b784a1a8527dc37444e1263a8768e09bbbf2e297df98af61b2687", "apply xml3x2_fx3_v1 (scoped 3:2 XML sidecar cave at 0x6ecc0 + Long-GOP AVC level at 0x21fb0c + hook 0x25027c LAST)"),
+    "x38": ("libJit_fx3_x38.so", "92fa8b608fd9fc660acaf3f37740048fcd5052981b500e13b8504b665a8997d4", "put back xml3x2_fx3_v1 (hook 0x25027c FIRST, then AVC level and cave)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 # This body's facts for WHAT THIS SAYS, the last lines of a check and a dump (what_it_says.py). The camera's own stop ("FW: S-Ele Refresh ng force
@@ -159,7 +164,7 @@ SAYS = what_it_says.camera(
     elsewhere=("P29", "P30", "I19", "I20", "D16", "D17", "N16", "N17", "V17", "Y16", "Y17", "U16", "U17", "Z16", "Z17", "b15", "a16", "a17",
         "b16", "b17"), elsewhere_words="playback, XAVC S-I, the output planes, noise reduction and hot pixels",
     others=("H5", "K16", "K19", "J19", "R19"), sizes=((4224, 2816),), own_stop=(0x4092a6, 0x409299), own_stop_from=0x40948b, frames="r9", stamp="r10")
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "O": 800, "H": 900, "D": 1000, "K": 1100, "J": 1200, "R": 1300, "V": 1400, "Y": 1500, "U": 1600, "Z": 1700, "a": 2900, "b": 3000}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "P": 600, "I": 700, "O": 800, "H": 900, "D": 1000, "K": 1100, "J": 1200, "R": 1300, "V": 1400, "Y": 1500, "U": 1600, "Z": 1700, "a": 2900, "b": 3000, "x": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_fx3_native.py, the firmware's own fit)
 # Libraries this kit published before and no longer runs. With PINS they are the files a run may delete from the camera's service partition
