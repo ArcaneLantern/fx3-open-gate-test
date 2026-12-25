@@ -1,0 +1,1508 @@
+{
+ "design": "og_highbitrate_fx3_v1",
+ "mp_design": "hbr_fx3_v1",
+ "build": "fx3_702",
+ "camera": "FX3 (ILME-FX3) firmware 7.02 / FX3A (ILME-FX3A) firmware 2.02",
+ "title": "Higher bitrates (200M / 300M) and levels for 40 4K Long-GOP profiles (23.98p, 25p, 29.97p)",
+ "generated_by": "contrib/fx3/hbr/build_hbr.py",
+ "source": "Ported from hardware-proven ZV-E1 og_highbitrate_zv_v1 (PR #38) and verified against FX3 7.02 av-cam.bin",
+ "artifact_sha256": {
+  "av-cam.bin": "0cb7e03a59b4ec3d7633664ab0f7a9477892d1aaf442b9db83a7e9a62a49bdaf"
+ },
+ "profiles": [
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  101606,
+  101607,
+  101608,
+  101609,
+  101610,
+  101611,
+  101702,
+  101703,
+  101705,
+  101900,
+  101901,
+  101904,
+  101905,
+  101906,
+  101907,
+  102000,
+  102002,
+  102003,
+  102408,
+  102409,
+  102410,
+  102500,
+  102501,
+  102502,
+  102503,
+  102600,
+  102601,
+  102602,
+  102603,
+  102604,
+  102607,
+  102908,
+  102909,
+  103004
+ ],
+ "rates": [
+  "23.98p",
+  "25p",
+  "29.97p"
+ ],
+ "sites": 160,
+ "guards": 43,
+ "crosscheck_r19": {
+  "identical": 88,
+  "different": 0
+ },
+ "patches": [
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ad83f",
+   "old": "33",
+   "new": "3d",
+   "note": "AVC profile key=2 (29.97p, qc=26): level 51 -> 6.1 (61)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ad848",
+   "old": "0000000068201700",
+   "new": "02000000a2e11100",
+   "note": "AVC profile key=2 (29.97p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ad850",
+   "old": "07000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "AVC profile key=2 (29.97p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ad858",
+   "old": "0500000074190300",
+   "new": "070000007e880200",
+   "note": "AVC profile key=2 (29.97p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ad93f",
+   "old": "33",
+   "new": "3d",
+   "note": "AVC profile key=3 (25p, qc=26): level 51 -> 6.1 (61)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ad948",
+   "old": "0000000068201700",
+   "new": "02000000a2e11100",
+   "note": "AVC profile key=3 (25p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ad950",
+   "old": "07000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "AVC profile key=3 (25p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ad958",
+   "old": "0500000074190300",
+   "new": "070000007e880200",
+   "note": "AVC profile key=3 (25p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ada3f",
+   "old": "33",
+   "new": "3d",
+   "note": "AVC profile key=4 (23.98p, qc=26): level 51 -> 6.1 (61)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ada48",
+   "old": "0000000068201700",
+   "new": "02000000a2e11100",
+   "note": "AVC profile key=4 (23.98p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ada50",
+   "old": "07000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "AVC profile key=4 (23.98p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ada58",
+   "old": "0500000074190300",
+   "new": "070000007e880200",
+   "note": "AVC profile key=4 (23.98p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3adb3f",
+   "old": "33",
+   "new": "3c",
+   "note": "AVC profile key=5 (29.97p, qc=33): level 51 -> 6.0 (60)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3adb48",
+   "old": "0000000000970d00",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=5 (29.97p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3adb50",
+   "old": "0600000037390000",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=5 (29.97p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3adb58",
+   "old": "040000008fd00300",
+   "new": "06000000effa0200",
+   "note": "AVC profile key=5 (29.97p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3adc3f",
+   "old": "33",
+   "new": "3c",
+   "note": "AVC profile key=6 (25p, qc=33): level 51 -> 6.0 (60)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3adc48",
+   "old": "0000000000970d00",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=6 (25p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3adc50",
+   "old": "0600000037390000",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=6 (25p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3adc58",
+   "old": "040000008fd00300",
+   "new": "06000000effa0200",
+   "note": "AVC profile key=6 (25p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3add3f",
+   "old": "33",
+   "new": "3c",
+   "note": "AVC profile key=7 (23.98p, qc=33): level 51 -> 6.0 (60)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3add48",
+   "old": "0000000000970d00",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=7 (23.98p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3add50",
+   "old": "0600000037390000",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=7 (23.98p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3add58",
+   "old": "040000008fd00300",
+   "new": "06000000effa0200",
+   "note": "AVC profile key=7 (23.98p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3aee3f",
+   "old": "33",
+   "new": "3d",
+   "note": "AVC profile key=102500 (29.97p, qc=24): level 51 -> 6.1 (61)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3aee48",
+   "old": "080000005f210000",
+   "new": "02000000a2e11100",
+   "note": "AVC profile key=102500 (29.97p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3aee50",
+   "old": "080000005f210000",
+   "new": "0900000086280000",
+   "note": "AVC profile key=102500 (29.97p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3aee58",
+   "old": "06000000ff150200",
+   "new": "070000007e880200",
+   "note": "AVC profile key=102500 (29.97p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3afc3f",
+   "old": "33",
+   "new": "3d",
+   "note": "AVC profile key=102501 (25p, qc=24): level 51 -> 6.1 (61)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3afc48",
+   "old": "080000005f210000",
+   "new": "02000000a2e11100",
+   "note": "AVC profile key=102501 (25p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3afc50",
+   "old": "080000005f210000",
+   "new": "0900000086280000",
+   "note": "AVC profile key=102501 (25p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3afc58",
+   "old": "06000000ff150200",
+   "new": "070000007e880200",
+   "note": "AVC profile key=102501 (25p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3afd3f",
+   "old": "33",
+   "new": "3d",
+   "note": "AVC profile key=102600 (23.98p, qc=24): level 51 -> 6.1 (61)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3afd48",
+   "old": "080000005f210000",
+   "new": "02000000a2e11100",
+   "note": "AVC profile key=102600 (23.98p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3afd50",
+   "old": "080000005f210000",
+   "new": "0900000086280000",
+   "note": "AVC profile key=102600 (23.98p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3afd58",
+   "old": "06000000ff150200",
+   "new": "070000007e880200",
+   "note": "AVC profile key=102600 (23.98p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3afe3f",
+   "old": "33",
+   "new": "3c",
+   "note": "AVC profile key=102502 (29.97p, qc=34): level 51 -> 6.0 (60)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3afe48",
+   "old": "00000000c1eb0b00",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102502 (29.97p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3afe50",
+   "old": "0600000037390000",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102502 (29.97p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3afe58",
+   "old": "040000008fd00300",
+   "new": "06000000effa0200",
+   "note": "AVC profile key=102502 (29.97p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3aff3f",
+   "old": "33",
+   "new": "3c",
+   "note": "AVC profile key=102503 (25p, qc=34): level 51 -> 6.0 (60)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3aff48",
+   "old": "00000000c1eb0b00",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102503 (25p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3aff50",
+   "old": "0600000037390000",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102503 (25p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3aff58",
+   "old": "040000008fd00300",
+   "new": "06000000effa0200",
+   "note": "AVC profile key=102503 (25p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3b003f",
+   "old": "33",
+   "new": "3c",
+   "note": "AVC profile key=102601 (23.98p, qc=34): level 51 -> 6.0 (60)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b0048",
+   "old": "00000000c1eb0b00",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102601 (23.98p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b0050",
+   "old": "0600000037390000",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102601 (23.98p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b0058",
+   "old": "040000008fd00300",
+   "new": "06000000effa0200",
+   "note": "AVC profile key=102601 (23.98p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3b0d3f",
+   "old": "33",
+   "new": "3c",
+   "note": "AVC profile key=102908 (29.97p, qc=34): level 51 -> 6.0 (60)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b0d48",
+   "old": "00000000c1eb0b00",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102908 (29.97p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b0d50",
+   "old": "0600000037390000",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102908 (29.97p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b0d58",
+   "old": "040000008fd00300",
+   "new": "06000000effa0200",
+   "note": "AVC profile key=102908 (29.97p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3b0e3f",
+   "old": "33",
+   "new": "3c",
+   "note": "AVC profile key=102909 (25p, qc=34): level 51 -> 6.0 (60)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b0e48",
+   "old": "00000000c1eb0b00",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102909 (25p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b0e50",
+   "old": "0600000037390000",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102909 (25p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b0e58",
+   "old": "040000008fd00300",
+   "new": "06000000effa0200",
+   "note": "AVC profile key=102909 (25p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3b0f3f",
+   "old": "33",
+   "new": "3c",
+   "note": "AVC profile key=103004 (23.98p, qc=34): level 51 -> 6.0 (60)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b0f48",
+   "old": "00000000c1eb0b00",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=103004 (23.98p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b0f50",
+   "old": "0600000037390000",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=103004 (23.98p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b0f58",
+   "old": "040000008fd00300",
+   "new": "06000000effa0200",
+   "note": "AVC profile key=103004 (23.98p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3b1e3f",
+   "old": "33",
+   "new": "3d",
+   "note": "AVC profile key=102408 (29.97p, qc=21): level 51 -> 6.1 (61)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b1e48",
+   "old": "08000000ae2f0000",
+   "new": "02000000a2e11100",
+   "note": "AVC profile key=102408 (29.97p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b1e50",
+   "old": "08000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "AVC profile key=102408 (29.97p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b1e58",
+   "old": "06000000effa0200",
+   "new": "070000007e880200",
+   "note": "AVC profile key=102408 (29.97p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3b1f3f",
+   "old": "33",
+   "new": "3d",
+   "note": "AVC profile key=102409 (25p, qc=21): level 51 -> 6.1 (61)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b1f48",
+   "old": "08000000ae2f0000",
+   "new": "02000000a2e11100",
+   "note": "AVC profile key=102409 (25p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b1f50",
+   "old": "08000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "AVC profile key=102409 (25p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b1f58",
+   "old": "06000000effa0200",
+   "new": "070000007e880200",
+   "note": "AVC profile key=102409 (25p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3b203f",
+   "old": "33",
+   "new": "3d",
+   "note": "AVC profile key=102410 (23.98p, qc=21): level 51 -> 6.1 (61)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b2048",
+   "old": "08000000ae2f0000",
+   "new": "02000000a2e11100",
+   "note": "AVC profile key=102410 (23.98p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b2050",
+   "old": "08000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "AVC profile key=102410 (23.98p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b2058",
+   "old": "06000000effa0200",
+   "new": "070000007e880200",
+   "note": "AVC profile key=102410 (23.98p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3b213f",
+   "old": "33",
+   "new": "3c",
+   "note": "AVC profile key=102602 (29.97p, qc=39): level 51 -> 6.0 (60)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b2148",
+   "old": "0000000028de0700",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102602 (29.97p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b2150",
+   "old": "060000005f210000",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102602 (29.97p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b2158",
+   "old": "04000000ff150200",
+   "new": "06000000effa0200",
+   "note": "AVC profile key=102602 (29.97p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3b223f",
+   "old": "33",
+   "new": "3c",
+   "note": "AVC profile key=102603 (25p, qc=39): level 51 -> 6.0 (60)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b2248",
+   "old": "0000000028de0700",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102603 (25p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b2250",
+   "old": "060000005f210000",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102603 (25p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b2258",
+   "old": "04000000ff150200",
+   "new": "06000000effa0200",
+   "note": "AVC profile key=102603 (25p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3b233f",
+   "old": "33",
+   "new": "3c",
+   "note": "AVC profile key=102604 (23.98p, qc=39): level 51 -> 6.0 (60)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b2348",
+   "old": "0000000028de0700",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102604 (23.98p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b2350",
+   "old": "060000005f210000",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102604 (23.98p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b2358",
+   "old": "04000000ff150200",
+   "new": "06000000effa0200",
+   "note": "AVC profile key=102604 (23.98p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3b613f",
+   "old": "33",
+   "new": "3d",
+   "note": "AVC profile key=102607 (23.98p, qc=26): level 51 -> 6.1 (61)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b6148",
+   "old": "0000000068201700",
+   "new": "02000000a2e11100",
+   "note": "AVC profile key=102607 (23.98p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b6150",
+   "old": "07000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "AVC profile key=102607 (23.98p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b6158",
+   "old": "05000000effa0200",
+   "new": "070000007e880200",
+   "note": "AVC profile key=102607 (23.98p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c6736",
+   "old": "96",
+   "new": "b7",
+   "note": "HEVC profile key=101900 (29.97p, qc=26): level 150 -> 6.1 (183)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c6744",
+   "old": "0000000068201700",
+   "new": "02000000a2e11100",
+   "note": "HEVC profile key=101900 (29.97p): bit_rate +0xac -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c674c",
+   "old": "07000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "HEVC profile key=101900 (29.97p): max_bit_rate +0xb4 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c6754",
+   "old": "05000000effa0200",
+   "new": "070000007e880200",
+   "note": "HEVC profile key=101900 (29.97p): stream_buffer +0xbc -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c6c36",
+   "old": "96",
+   "new": "b7",
+   "note": "HEVC profile key=101702 (23.98p, qc=26): level 150 -> 6.1 (183)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c6c44",
+   "old": "0000000068201700",
+   "new": "02000000a2e11100",
+   "note": "HEVC profile key=101702 (23.98p): bit_rate +0xac -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c6c4c",
+   "old": "07000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "HEVC profile key=101702 (23.98p): max_bit_rate +0xb4 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c6c54",
+   "old": "05000000effa0200",
+   "new": "070000007e880200",
+   "note": "HEVC profile key=101702 (23.98p): stream_buffer +0xbc -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c6d36",
+   "old": "96",
+   "new": "b7",
+   "note": "HEVC profile key=101901 (25p, qc=26): level 150 -> 6.1 (183)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c6d44",
+   "old": "0000000068201700",
+   "new": "02000000a2e11100",
+   "note": "HEVC profile key=101901 (25p): bit_rate +0xac -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c6d4c",
+   "old": "07000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "HEVC profile key=101901 (25p): max_bit_rate +0xb4 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c6d54",
+   "old": "05000000effa0200",
+   "new": "070000007e880200",
+   "note": "HEVC profile key=101901 (25p): stream_buffer +0xbc -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c6e36",
+   "old": "96",
+   "new": "b7",
+   "note": "HEVC profile key=102000 (23.98p, qc=26): level 150 -> 6.1 (183)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c6e44",
+   "old": "0000000068201700",
+   "new": "02000000a2e11100",
+   "note": "HEVC profile key=102000 (23.98p): bit_rate +0xac -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c6e4c",
+   "old": "07000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "HEVC profile key=102000 (23.98p): max_bit_rate +0xb4 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c6e54",
+   "old": "05000000effa0200",
+   "new": "070000007e880200",
+   "note": "HEVC profile key=102000 (23.98p): stream_buffer +0xbc -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c8136",
+   "old": "96",
+   "new": "b7",
+   "note": "HEVC profile key=101608 (29.97p, qc=24): level 150 -> 6.1 (183)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c8144",
+   "old": "080000005f210000",
+   "new": "02000000a2e11100",
+   "note": "HEVC profile key=101608 (29.97p): bit_rate +0xac -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c814c",
+   "old": "080000005f210000",
+   "new": "0900000086280000",
+   "note": "HEVC profile key=101608 (29.97p): max_bit_rate +0xb4 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c8154",
+   "old": "060000000d160200",
+   "new": "070000007e880200",
+   "note": "HEVC profile key=101608 (29.97p): stream_buffer +0xbc -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c8236",
+   "old": "96",
+   "new": "b7",
+   "note": "HEVC profile key=101609 (25p, qc=24): level 150 -> 6.1 (183)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c8244",
+   "old": "080000005f210000",
+   "new": "02000000a2e11100",
+   "note": "HEVC profile key=101609 (25p): bit_rate +0xac -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c824c",
+   "old": "080000005f210000",
+   "new": "0900000086280000",
+   "note": "HEVC profile key=101609 (25p): max_bit_rate +0xb4 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c8254",
+   "old": "060000000d160200",
+   "new": "070000007e880200",
+   "note": "HEVC profile key=101609 (25p): stream_buffer +0xbc -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3cb536",
+   "old": "96",
+   "new": "b4",
+   "note": "HEVC profile key=101606 (29.97p, qc=36): level 150 -> 6.0 (180)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cb544",
+   "old": "0000000079030a00",
+   "new": "08000000ae2f0000",
+   "note": "HEVC profile key=101606 (29.97p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cb54c",
+   "old": "06000000c52d0000",
+   "new": "08000000a2300000",
+   "note": "HEVC profile key=101606 (29.97p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cb554",
+   "old": "040000006bdc0200",
+   "new": "06000000310a0300",
+   "note": "HEVC profile key=101606 (29.97p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3cb636",
+   "old": "96",
+   "new": "b4",
+   "note": "HEVC profile key=101607 (25p, qc=36): level 150 -> 6.0 (180)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cb644",
+   "old": "0000000079030a00",
+   "new": "08000000ae2f0000",
+   "note": "HEVC profile key=101607 (25p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cb64c",
+   "old": "06000000c52d0000",
+   "new": "08000000a2300000",
+   "note": "HEVC profile key=101607 (25p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cb654",
+   "old": "040000006bdc0200",
+   "new": "06000000310a0300",
+   "note": "HEVC profile key=101607 (25p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3cb736",
+   "old": "96",
+   "new": "b4",
+   "note": "HEVC profile key=101703 (23.98p, qc=36): level 150 -> 6.0 (180)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cb744",
+   "old": "0000000079030a00",
+   "new": "08000000ae2f0000",
+   "note": "HEVC profile key=101703 (23.98p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cb74c",
+   "old": "06000000c52d0000",
+   "new": "08000000a2300000",
+   "note": "HEVC profile key=101703 (23.98p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cb754",
+   "old": "040000006bdc0200",
+   "new": "06000000310a0300",
+   "note": "HEVC profile key=101703 (23.98p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3cd436",
+   "old": "96",
+   "new": "b4",
+   "note": "HEVC profile key=101906 (29.97p, qc=41): level 150 -> 6.0 (180)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cd444",
+   "old": "0000000028de0700",
+   "new": "08000000ae2f0000",
+   "note": "HEVC profile key=101906 (29.97p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cd44c",
+   "old": "060000005f210000",
+   "new": "08000000a2300000",
+   "note": "HEVC profile key=101906 (29.97p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cd454",
+   "old": "040000000d160200",
+   "new": "06000000310a0300",
+   "note": "HEVC profile key=101906 (29.97p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3cd536",
+   "old": "96",
+   "new": "b4",
+   "note": "HEVC profile key=101907 (25p, qc=41): level 150 -> 6.0 (180)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cd544",
+   "old": "0000000028de0700",
+   "new": "08000000ae2f0000",
+   "note": "HEVC profile key=101907 (25p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cd54c",
+   "old": "060000005f210000",
+   "new": "08000000a2300000",
+   "note": "HEVC profile key=101907 (25p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cd554",
+   "old": "040000000d160200",
+   "new": "06000000310a0300",
+   "note": "HEVC profile key=101907 (25p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3cd636",
+   "old": "96",
+   "new": "b4",
+   "note": "HEVC profile key=102003 (23.98p, qc=41): level 150 -> 6.0 (180)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cd644",
+   "old": "0000000028de0700",
+   "new": "08000000ae2f0000",
+   "note": "HEVC profile key=102003 (23.98p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cd64c",
+   "old": "060000005f210000",
+   "new": "08000000a2300000",
+   "note": "HEVC profile key=102003 (23.98p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cd654",
+   "old": "040000000d160200",
+   "new": "06000000310a0300",
+   "note": "HEVC profile key=102003 (23.98p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3cdd36",
+   "old": "96",
+   "new": "b4",
+   "note": "HEVC profile key=101904 (29.97p, qc=34): level 150 -> 6.0 (180)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cdd44",
+   "old": "00000000c1eb0b00",
+   "new": "08000000ae2f0000",
+   "note": "HEVC profile key=101904 (29.97p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cdd4c",
+   "old": "060000004f370000",
+   "new": "08000000a2300000",
+   "note": "HEVC profile key=101904 (29.97p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cdd54",
+   "old": "0400000001750300",
+   "new": "06000000310a0300",
+   "note": "HEVC profile key=101904 (29.97p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3cde36",
+   "old": "96",
+   "new": "b4",
+   "note": "HEVC profile key=101905 (25p, qc=34): level 150 -> 6.0 (180)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cde44",
+   "old": "00000000c1eb0b00",
+   "new": "08000000ae2f0000",
+   "note": "HEVC profile key=101905 (25p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cde4c",
+   "old": "060000004f370000",
+   "new": "08000000a2300000",
+   "note": "HEVC profile key=101905 (25p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cde54",
+   "old": "0400000001750300",
+   "new": "06000000310a0300",
+   "note": "HEVC profile key=101905 (25p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3cdf36",
+   "old": "96",
+   "new": "b4",
+   "note": "HEVC profile key=102002 (23.98p, qc=34): level 150 -> 6.0 (180)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cdf44",
+   "old": "00000000c1eb0b00",
+   "new": "08000000ae2f0000",
+   "note": "HEVC profile key=102002 (23.98p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cdf4c",
+   "old": "060000004f370000",
+   "new": "08000000a2300000",
+   "note": "HEVC profile key=102002 (23.98p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cdf54",
+   "old": "0400000001750300",
+   "new": "06000000310a0300",
+   "note": "HEVC profile key=102002 (23.98p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3cef36",
+   "old": "96",
+   "new": "b4",
+   "note": "HEVC profile key=101705 (23.98p, qc=34): level 150 -> 6.0 (180)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cef44",
+   "old": "00000000c1eb0b00",
+   "new": "08000000ae2f0000",
+   "note": "HEVC profile key=101705 (23.98p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cef4c",
+   "old": "060000004f370000",
+   "new": "08000000a2300000",
+   "note": "HEVC profile key=101705 (23.98p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3cef54",
+   "old": "0400000001750300",
+   "new": "06000000310a0300",
+   "note": "HEVC profile key=101705 (23.98p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3d0836",
+   "old": "96",
+   "new": "b4",
+   "note": "HEVC profile key=101610 (29.97p, qc=32): level 150 -> 6.0 (180)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3d0844",
+   "old": "070000005f210000",
+   "new": "08000000ae2f0000",
+   "note": "HEVC profile key=101610 (29.97p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3d084c",
+   "old": "0700000024260000",
+   "new": "08000000a2300000",
+   "note": "HEVC profile key=101610 (29.97p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3d0854",
+   "old": "0500000059620200",
+   "new": "06000000310a0300",
+   "note": "HEVC profile key=101610 (29.97p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3d0936",
+   "old": "96",
+   "new": "b4",
+   "note": "HEVC profile key=101611 (25p, qc=32): level 150 -> 6.0 (180)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3d0944",
+   "old": "070000005f210000",
+   "new": "08000000ae2f0000",
+   "note": "HEVC profile key=101611 (25p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3d094c",
+   "old": "0700000024260000",
+   "new": "08000000a2300000",
+   "note": "HEVC profile key=101611 (25p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3d0954",
+   "old": "0500000059620200",
+   "new": "06000000310a0300",
+   "note": "HEVC profile key=101611 (25p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  }
+ ],
+ "status": "offline-emulated in Unicorn ARM64 from FX3 7.02 firmware; NOT YET RUN ON PHYSICAL FX3 / FX3A HARDWARE (port of hardware-proven ZV-E1 PR #38)"
+}
