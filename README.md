@@ -41,8 +41,8 @@
 
 | Launcher | What it does | Writes to the camera? |
 |---|---|---|
-| `check_readonly.cmd` | Confirms the camera runs the 7.02 software the port was made from and reads what every patch site holds. Verdict READY / NOT READY | No |
-| `dump_info.cmd` | The same, plus facts for the port: memory map, the camera's own logs, sensor register state, internal tables, the display tables (panel type, screen shape, de-squeeze shapes) | No |
+| `check_readonly.cmd` | Confirms the camera runs the 7.02 software the port was made from and reads what every patch site holds. Verdict READY / NOT READY. Its last lines, **WHAT THIS SAYS**, say whether the open gate is in place (kit 1.6) | No |
+| `dump_info.cmd` | Its last lines, **WHAT THIS SAYS**, say whether the steps are still in place or the camera restarted by itself (kit 1.6). The same as the check, plus facts for the port: memory map, the camera's own logs, sensor register state, internal tables, the display tables (panel type, screen shape, de-squeeze shapes) | No |
 | `open_gate_apply.cmd` | Applies the default state in five steps: open gate (24p, and 30p / 25p), the screen at 3:2 with De-Squeeze Display set for it, then XAVC S-I 4K. All in one USB connection, after the read-only check | **Yes: memory only** |
 | `open_gate_apply_only_24p.cmd` | The default state with the previous sensor step: open gate at 24p only, NTSC only | **Yes: memory only** |
 | `open_gate_apply_no_screen.cmd` | Only the three open-gate steps | **Yes: memory only** |
@@ -68,8 +68,8 @@ Nothing in this kit writes to the camera's firmware or changes a setting that th
 
 ## One USB connection, and the desktop window (2026-11-29, not run on an FX3 yet)
 
-- **One connection for the whole run.** Every write launcher now sends all its steps in **one** USB connection: plug in once and leave the cable in until the script says it is finished. The script starts with this kit's read-only check (the same program `check_readonly` runs) in that connection and writes nothing unless it says VERDICT READY, so a separate `check_readonly` run first is no longer needed. Each step is still the same pinned program, checked the same way, and the run stops at the first step that does not end in DONE or NOTHING TO DO. This way of running has worked on an A7 IV and an FX2; **it has not run on an FX3 yet**. If a run stops at its second step saying the camera may not take a second program in one session, cold boot and run it again with `--replug` added (the old way: one connection per step, with an unplug and replug between, after a saved READY check).
-- **The closing read-only session is now optional**: add `--movie-check` (or tick the box in the window or the app) to have it after an apply. Without it the script says what to do instead.
+- **One connection for the whole run.** Every write launcher now sends all its steps in **one** USB connection: plug in once and leave the cable in until the script says it is finished. The script starts with this kit's read-only check (the same program `check_readonly` runs) in that connection and writes nothing unless it says VERDICT READY, so a separate `check_readonly` run first is no longer needed. Each step is still the same pinned program, checked the same way, and the run stops at the first step that does not end in DONE or NOTHING TO DO. DONE holds until the camera restarts ([below](#the-steps-said-done-but-the-clip-is-3840--2160-and-dump_info-reads-stock)). This way of running has worked on an A7 IV and an FX2; **it has not run on an FX3 yet**. If a run stops at its second step saying the camera may not take a second program in one session, cold boot and run it again with `--replug` added (the old way: one connection per step, with an unplug and replug between, after a saved READY check).
+- **The closing read-only session is now optional**: add `--movie-check` (or tick the box in the window or the app) to have it after an apply. It says whether the steps are still in place. The script counts only a cable that has been out for 8 seconds, because the camera can also leave USB by itself for a moment when a session ends (kits before 1.6 could take that for your unplug and read the camera too early). Without `--movie-check` the script says what to do instead: run `dump_info` in Movie yourself, before you switch the camera off or take the battery out.
 - **The desktop window**: `windows/open_gate_window.cmd`, `macos/open_gate_window.command` and `linux/open_gate_window.sh` open a window with every write launcher as a button, the boxes *Replug between steps* and *Movie check after apply*, the extra options, Self-test and Dry run. It runs the same script as the launchers and asks its questions in dialogs; on macOS and Linux it asks for your password once per run. It needs a Python with Tk (python.org's installer has it). Not run with a camera yet; more in `desktop/README.md`.
 - **Android app 0.8**: the same one connection; a *Replug between steps* box and a *Movie check after apply* box.
 
@@ -113,13 +113,13 @@ Each live run asks for your password: Linux keeps its usb-storage driver on the 
 
 **App 1.2 (2026-12-02): FX3A 2.02 support.** Accepts firmware `7.02` (FX3) and `2.02` (FX3A), validates FX3A 2.02's exact 7-hash fingerprint in `fx3_run.py`, and notes the FX3A Still → Movie → Still service-mode step.
 
-**App 1.1 (2026-11-29): the corrected 4224 × 2816 state.** The 4224 × 2816 choices now use the output-planes step `N16` in place of `D16` (see the top of this page: `D16` froze movie mode, issue 11). Nothing else changed; the app carries exactly this commit's `windows/tools`. Not run on a phone yet.
+**App 1.1 (2026-11-29): the corrected 4224 × 2816 state.** The 4224 × 2816 choices now use the output-planes step `N16` in place of `D16` (see the top of this page: `D16` froze movie mode, issue 11). Nothing else changed; that app carried that day's `windows/tools` unchanged. Not run on a phone yet.
 
 **App 1.0 (2026-11-29): USB fix.** The app now sends every USB write to the camera in pieces of 16 KB, as a PC does. Before, a phone often failed to send the larger programs (about 50 KB) in one go: the run stopped with "The write got no answer" and the camera dropped off USB (seen on an A7S III tester's phone). The camera receives exactly the same data, and the kit's files are unchanged. Not run on a phone yet.
 
 **App 0.9 (2026-11-29): new screen.** It scrolls at any text size, with *Setup* and *Log* tabs; *Self-test*, *Dry run*, *USB devices* and *Export logs* are under *Tools*; a run shows its last line, whether the camera is on USB and then the result in a bar at the bottom, and *Share zip* sends the exported logs from the phone. The buttons run the same steps as before.
 
-`android/FX3-OpenGate.apk` runs this kit from a phone connected to the camera by USB-C (or an OTG adapter). It carries exactly the files in `windows/tools` of this commit and runs them unchanged; only the USB access, the dialogs and the folder for the results are the phone's.
+`android/FX3-OpenGate.apk` runs this kit from a phone connected to the camera by USB-C (or an OTG adapter). It carries the files of `windows/tools` as they were when the app was built, and runs them unchanged; only the USB access, the dialogs and the folder for the results are the phone's.
 
 1. Install the APK (allow installing from unknown sources). It installs beside the A7 IV and A7S III apps; they do not share anything on the phone.
 2. Set the camera as for the PC (below), and also **USB Power Supply: Off**, or it charges from the phone.
@@ -191,12 +191,13 @@ All of it is the preview only: the recorded file does not change. The camera its
 3. Connect USB. (`windows/check_readonly.cmd` first is no longer needed: the apply starts with the same check.)
 4. Run `windows/open_gate_apply.cmd` (or the window). It asks for the firmware version and for a typed YES.
 5. It runs the read-only check and five steps in **one USB connection**: leave the cable in. **Do not switch the camera off and do not pull the battery** until the script says it is finished: either one removes what was applied.
-6. Then unplug USB and set Movie. (With `--movie-check`, or the window's *Movie check after apply* box, the script asks for one more session, which only reads: **unplug USB, set Movie, look at the screen, and plug in again**; it then runs the read-only dump by itself and prints the rear panel's type.)
+6. Then unplug USB and set Movie. (With `--movie-check`, or the window's *Movie check after apply* box, the script asks for one more session, which only reads: **unplug USB, set Movie, look at the screen for ten seconds, and plug in again**; it then runs the read-only dump by itself, says whether the steps are still in place, and prints the rear panel's type.)
 7. When it says so, unplug. The live view should be the whole picture at 3:2.
 8. Record 20 to 30 seconds and stop. **Do not play it back on the camera** (see above): check it on a computer. Then try De-Squeeze Display at each setting.
 9. 30p (NTSC) or 25p (PAL), new: set the frame rate in the menu, no new apply, and record 20 to 30 seconds. Please say whether the picture is the whole sensor as at 24p, and send the clip's MediaInfo.
 10. XAVC S-I 4K: set File Format XAVC S-I 4K, 24p (240M), Proxy Recording Off, a fast card (V90 SD or CFexpress). Record 20 to 30 seconds. Then switch back to XAVC HS 4K and record a short control clip.
-11. To return to stock: battery out for 10 seconds (or switch off and on, if it works as on the A7S III), or `open_gate_putback.cmd`.
+11. Connect USB, still in Movie, and run `dump_info` before you switch the camera off or take the battery out: its last lines say whether the steps are still in place.
+12. To return to stock: battery out for 10 seconds (or switch off and on, if it works as on the A7S III), or `open_gate_putback.cmd`.
 
 **The glitchy live view** (seen on the A7S III; the FX3 runs the same software)
 
@@ -206,7 +207,7 @@ All of it is the preview only: the recorded file does not change. The camera its
 
 So, if you see it: **start and stop a short recording.**
 
-**If the camera restarts by itself** at any point: do not pull the battery. Select a still mode, connect USB, run `windows/dump_info.cmd`, and only then pull the battery for 10 seconds.
+**If the camera restarts by itself** at any point: do not switch it off and do not pull the battery. Select a still mode, connect USB, run `windows/dump_info.cmd` (its last lines say which task stopped), and only then pull the battery for 10 seconds. The steps are gone after a restart, also when every one of them had said DONE ([below](#the-steps-said-done-but-the-clip-is-3840--2160-and-dump_info-reads-stock)).
 
 **Please send back**
 
@@ -218,9 +219,9 @@ So, if you see it: **start and stop a short recording.**
 - **One check after a power-off.** When you are done: switch the camera off and on with the power switch (no battery pull), select a still mode, run `windows/check_readonly.cmd`, and include that folder. It tells us whether the power switch removes the patch on the FX3.
 - Your settings: file format and record setting, frame rate, NTSC or PAL, SteadyShot, Log shooting.
 
-**If the camera misbehaves** (grey lines, flicker, restart, freeze, recording that stops by itself): do not pull the battery straight away if the camera still responds. Select a still mode, connect USB, run `dump_info.cmd`, and send the folder. Then pull the battery for 10 seconds. If the camera does not respond at all, just pull the battery. `open_gate_apply_no_screen.cmd` applies open gate without the screen step; if only XAVC S-I 4K misbehaves, `open_gate_apply_no_si.cmd` leaves its step out.
+**If the camera misbehaves** (grey lines, flicker, restart, freeze, recording that stops by itself): do not switch the camera off or pull the battery straight away if it still responds. Select a still mode, connect USB, run `dump_info.cmd`, and send the folder. Then pull the battery for 10 seconds. If the camera does not respond at all, just pull the battery. The last lines of `dump_info` say whether the camera restarted by itself, and which task stopped (kit 1.6). A restart is easy to miss: the screen goes dark for a moment, and the camera is on again. `open_gate_apply_no_screen.cmd` applies open gate without the screen step; if only XAVC S-I 4K misbehaves, `open_gate_apply_no_si.cmd` leaves its step out.
 
-**If the apply stops part-way:** it says at which step. Pull the battery for 10 seconds to be sure of the camera's state, and send the folder.
+**If the apply stops part-way:** it says at which step. If the camera restarted by itself, run `dump_info` first. Then pull the battery for 10 seconds to be sure of the camera's state, and send the folder.
 
 **To remove only the screen step:** select a still mode and run `windows/screen_putback.cmd`.
 
@@ -244,7 +245,7 @@ The open-gate state is not needed for it, and the open-gate apply and put back l
 
 1. A still mode, connect USB, `windows/check_readonly.cmd` (VERDICT READY), then `windows/playback_fix_apply.cmd`. It asks for the firmware version and a typed YES, and runs one session.
 2. Unplug. Press the playback button and open an ordinary 16:9 clip (4K or HD) first: it should play as before.
-3. Then **one** open-gate clip. If it says "Unable to display", **do not try again** (a second try froze an FX3 before): leave playback and send the folder. If the camera freezes or restarts, pull the battery for 10 seconds.
+3. Then **one** open-gate clip. If it says "Unable to display", **do not try again** (a second try froze an FX3 before): leave playback and send the folder. If the camera restarts, run `dump_info` before you switch it off or pull the battery. If it freezes, pull the battery for 10 seconds.
 4. If it plays: does it show the whole 3:2 frame, and does it play to the end? Does skipping and pausing work?
 5. Put it back with `windows/playback_fix_putback.cmd`, or pull the battery.
 
@@ -279,6 +280,14 @@ Every stop prints a reason and "Nothing was sent" or what was sent. Please send 
 - *a libJit.so is already on the service partition ... it is NOT this script's library ... It is left alone*, from a copy of this kit older than 2026-11-26: the same thing, before that fix (one FX3 could not be patched any more because of it). Update the kit and run any launcher, for example `check_readonly`.
 - *a libJit.so is already on the service partition ... none of this kit's libraries*: a file another tool left there. It is left alone and its SHA-256 is printed. If you know what it is, `check_readonly.cmd --remove-library <that SHA-256>` (macOS: `./check_readonly.command --remove-library <that SHA-256>`) deletes it and then makes the check.
 
+### The steps said DONE, but the clip is 3840 × 2160 and `dump_info` reads stock
+
+Both are right. DONE means that every place was written, and read back from the camera, in that USB session. It holds until the camera restarts. A camera that restarts by itself is back at stock: its next clip is an ordinary 3840 × 2160 one, and `dump_info` finds the camera's own values. The restart is easy to miss: the screen goes dark for a moment, and the camera is on again. A tester of our ZV-E10 II kit ran into this ([issue 17](https://github.com/ArcaneLantern/zve10ii-open-gate-test/issues/17) there).
+
+Since kit 1.6 `dump_info` says so itself. Its last lines, **WHAT THIS SAYS**, compare the camera with your newest apply and read the crash record in the camera's own log: which task stopped, and where. The camera keeps that log over a restart. Taking the battery out clears it, and switching the camera off can clear it too. So run `dump_info` **before** you switch the camera off or take the battery out. The Android app does not print these lines yet.
+
+If the crash record names the task `CAM_VD_SEQUENCE` and pc `0x004092a6`, the restart is the camera's own doing: after 11 frames that did not finish, its software stops on purpose and starts again. We have not seen such a record from an FX3 yet. [jeromykovatana](https://github.com/jeromykovatana) worked this out on the ZV-E10 II. If yours shows a crash record, please send the folder. `PORT_NOTES.md` has the technical side.
+
 ## What is in here
 
 - `windows/`: the launchers, `setup.cmd`, and `tools/`:
@@ -286,7 +295,7 @@ Every stop prints a reason and "Nothing was sent" or what was sent. Please send 
   - the patch designs of every step, the playback step's included;
   - the builders and emulations of the designs (`tools/modding/fx3`).
 - `macos/`: `setup.command` and one `.command` launcher per Windows launcher; they run `windows/tools`.
-- `android/FX3-OpenGate.apk`: the phone app, carrying `windows/tools` as published here.
+- `android/FX3-OpenGate.apk`: the phone app, carrying `windows/tools` as they were when it was built.
 - `PORT_NOTES.md`: how the A7S III kit maps onto the FX3, what was checked and how, and what is not known.
 
 Built on [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) (vendored under `windows/tools/third_party`, MIT licence).

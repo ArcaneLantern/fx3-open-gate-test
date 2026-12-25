@@ -4,7 +4,7 @@
  "title": "FX3 / FX3A open gate",
  "subtitle": "FX3 7.02 & FX3A 2.02 · memory only: a cold boot (battery out for 10 seconds) returns the camera to stock",
  "kit_name": "FX3 / FX3A open gate test kit",
- "kit_version": "1.5",
+ "kit_version": "1.6",
  "kit_build": "f5a8c9fc13658064731bb86102ec4b4b",
  "contributors": "jeromykovatana, Seibeltron, Maximapple, Mininoob, SamuelAleks, JaySNL, ProjectFaceroll, leogenot (macOS layer), gsaintmartin (Linux layer); details in NOTICE",
  "apply": "windows/tools/camera_tests/CT6_memory_read_check/fx3_apply.py",
@@ -216,7 +216,7 @@
     "--movie-check"
    ],
    "default": false,
-   "text": "After an apply: one more read-only session in Movie (unplug, set Movie, plug in again). On the A7S III it corrected a glitchy live view; a short recording does the same. Nothing is written in it."
+   "text": "After an apply: one more read-only session in Movie (unplug, set Movie, plug in again). It says whether the steps are still in place or the camera restarted by itself (a restart can be quick and easy to miss). On the A7S III it also corrected a glitchy live view; a short recording does the same. Nothing is written in it."
   },
   {
    "name": "Spatial NR off (CamNrs)",
@@ -269,6 +269,7 @@
  "before": [
   "Firmware 7.02 (FX3) or 2.02 (FX3A). Cold boot the camera (battery out for 10 seconds), then switch it on in a still mode (MODE: P, A, S or M).",
   "USB Connection Mode: Mass Storage. Keep the camera switched on from the first step to the last. On FX3A 2.02, if service mode does not open after a cold boot, switch to Movie and back to Still once before plugging USB-C.",
-  "Afterwards unplug the cable and set Movie. Do not play clips back on the camera while open gate is applied unless the playback fix is also applied."
+  "Afterwards unplug the cable and set Movie. Do not play clips back on the camera while open gate is applied unless the playback fix is also applied.",
+  "DONE holds until the camera restarts. If the camera restarts by itself: do not switch it off, leave the battery in, run dump_info and send camera_private."
  ]
 }

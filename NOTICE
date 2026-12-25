@@ -76,8 +76,14 @@ licensed under the GNU GPL version 3 as they were contributed; the
 additional terms above cover Arcane Lantern's material. Thank you to:
 
   jeromykovatana          the FX3 7.02 / FX3A 2.02 3:2 playback fix
-                          (avdec32_fx3_v2, pull request 22) and the lazy
-                          JIRITSU_MOUNT fallback (pull request 16)
+                          (avdec32_fx3_v2, pull request 22), the lazy
+                          JIRITSU_MOUNT fallback (pull request 16), and the
+                          reading of the camera's own stop in
+                          CAM_VD_SEQUENCE that dump_info names
+                          (zve10ii-open-gate-test issues 3, 4 and 6)
+  donisioloswijk122-oss, preston-inter
+                          the same stop, read from their own cameras'
+                          dumps (zve10ii-open-gate-test issues 3 and 9)
   Seibeltron              the first in-camera 3:2 playback fix for the
                           FX3 7.02 (avdec32_fx3_v1, pull request 12)
   Maximapple              the open-gate dead/hot-pixel fix (ddxbase_fx3_v1,
